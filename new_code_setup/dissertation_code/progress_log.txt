@@ -400,120 +400,18 @@ thesis/results.tex — major update:
 
 --------------------------------------------------------------------------------
 DATE: 2026-05-09
-TASK: Synthetic dataset generation for method validation (thesis Chapter 3/4)
-SCRIPT: synthetic_data_validation.py
-STATUS: Pre-inversion outputs ready — MATLAB inversion PENDING
+PENDING: Synthetic data validation (to be done using professor's MATLAB code)
 --------------------------------------------------------------------------------
 
-WHY THIS MATTERS FOR THE THESIS
----------------------------------
-Every inversion thesis must validate the method on synthetic data where the
-true model is KNOWN before applying it to real data. This:
-  1. Proves the rj-MCMC sampler and forward model are implemented correctly
-  2. Shows the posterior correctly recovers a known true model (credibility)
-  3. Allows honest discussion of resolution limits (what depths can be resolved)
-  4. Is expected by examiners — "how do you know your inversion is correct?"
+The professor's MATLAB code (create_MT_dataset.m) already exists and generates
+synthetic MT data from a 3-layer earth model (100 / 10000 / 10 Ohm.m at 0 /
+50 / 150 km). Output files are in MT_DC_function/:
+  MT_data_Z.dat   -- Z format for inversion input
+  MT_data.dat     -- appres + phase format
 
-THREE CANONICAL SYNTHETIC MODELS
-----------------------------------
-Based on the geological provinces in the thesis:
-
-  A — Cratonic Interior (Iowa / Midcontinent Rift)
-      Layer 1:  0 –  10 km     500 Ω·m    (resistive upper crust)
-      Layer 2: 10 – 150 km    5000 Ω·m    (resistive craton keel)
-      Layer 3: 150+ km          20 Ω·m    (conductive asthenosphere)
-
-  B — Sedimentary Basin (Illinois Basin / NMSZ)
-      Layer 1:  0 –   5 km      10 Ω·m    (conductive Paleozoic basin fill)
-      Layer 2:  5 –  40 km     500 Ω·m    (resistive Precambrian basement)
-      Layer 3: 40 – 150 km    3000 Ω·m    (resistive lithospheric mantle)
-      Layer 4: 150+ km          20 Ω·m    (conductive asthenosphere)
-
-  C — Atlantic Passive Margin (Georgia Coastal Plain)
-      Layer 1:  0 –   3 km       5 Ω·m    (conductive coastal sediments)
-      Layer 2:  3 –  35 km     200 Ω·m    (thinned crystalline crust)
-      Layer 3: 35 – 120 km     100 Ω·m    (thermally modified lithosphere)
-      Layer 4: 120+ km          10 Ω·m    (conductive asthenosphere)
-
-NOISE MODEL
------------
-  3% Gaussian noise on |Z| (same noise level as real USArray data processing).
-  Seed fixed at 42 for reproducibility.
-  Periods: 30 log-spaced from 0.01 s to 10000 s (matches USArray field range).
-
-OUTPUTS GENERATED
------------------
-  output/synthetic/synthetic_true_models.png
-    3x3 grid: true model | appres sounding | phase sounding for each model.
-    Ready for thesis insertion (pre-inversion / methodology chapter).
-
-  output/synthetic/synthetic_data_A_craton.dat
-  output/synthetic/synthetic_data_B_basin.dat
-  output/synthetic/synthetic_data_C_margin.dat
-    Z-format: Period(s)  Re(Z)  Im(Z)  Error
-    Same format as real station .dat files -> directly readable by
-    Bayesian_1D_MTDC_J_looped.m without any modification.
-
-PENDING (complete before thesis submission)
---------------------------------------------
-  [ ] Run MATLAB rj-MCMC inversion on each of the 3 synthetic .dat files:
-        cp output/synthetic/synthetic_data_A_craton.dat  MT_DC_function/MT_data_Z.dat
-        (then run Bayesian_1D_MTDC_J_looped.m)
-        (repeat for B and C)
-  [ ] Post-process synthetic chains (A_02_process_chains.m)
-  [ ] Write synthetic_recovery_plot.py:
-        -- Plot posterior PDF vs. true model (overlaid)
-        -- Compute NRMS for synthetic data fit
-        -- Show recovered LAB depth vs. true LAB depth
-  [ ] Add to thesis: Section 3.x (Methodology) or Section 4.x (Results intro)
-        Figure: synthetic_true_models.png    (pre-inversion, already done)
-        Figure: synthetic_recovery_*.png     (post-inversion, PENDING)
-
-NOTE: The synthetic inversion is quick (~20 min per model in MATLAB) because
-the dataset is small (30 periods). Run all 3 in a single session.
-
-================================================================================
-
---------------------------------------------------------------------------------
-DATE: 2026-05-09
-TASK: Synthetic MT data output figures from professor's code
-SCRIPT: plot_synthetic_outputs.py
-STATUS: Pre-inversion figure done — posterior recovery PENDING (needs MATLAB)
---------------------------------------------------------------------------------
-
-SOURCE OF DATA
---------------
-Data files read from professor's MATLAB script create_MT_dataset.m:
-  MT_DC_function/MT_data_Z.dat   (Period, Re(Z), Im(Z), Error)
-  MT_DC_function/MT_data.dat     (Period, appres, appres_err, phase, phase_err)
-
-No new synthetic data was generated. The Python script only reads these
-existing files and produces publication-quality figures from them.
-
-PROFESSOR'S MODEL (create_MT_dataset.m, lines 6-8)
-----------------------------------------------------
-  Layer 1:   0 –  50 km    100 Ohm.m    (upper crust)
-  Layer 2:  50 – 150 km  10000 Ohm.m   (lithospheric mantle)
-  Layer 3: 150+ km           10 Ohm.m   (asthenosphere)
-  Periods: 11 log-spaced from 1 to 10000 s
-  Noise:   3% Gaussian on |Z|
-
-OUTPUT GENERATED
-----------------
-  output/synthetic_MT_data.png
-    3-panel: true model (staircase) | apparent resistivity | phase
-    Noise-free forward response (black line) vs. synthetic noisy
-    observations (blue dots with error bars).
-    Ready for thesis methodology chapter (validation section).
-
-PENDING (before thesis submission)
-------------------------------------
-  [ ] Run MATLAB rj-MCMC inversion on MT_data_Z.dat:
-        (already in correct location — just run Bayesian_1D_MTDC_J_looped.m)
-  [ ] Post-process synthetic chains (A_02_process_chains.m)
-  [ ] Add posterior recovery panel to plot_synthetic_outputs.py:
-        -- Overlay posterior PDF on true model (left panel)
-        -- Show NRMS of synthetic data fit
-        -- This proves the inversion correctly recovers the known true model
+TODO (when MATLAB session available):
+  [ ] Run Bayesian_1D_MTDC_J_looped.m on MT_data_Z.dat
+  [ ] Post-process chains (A_02_process_chains.m)
+  [ ] Plot posterior PDF vs. true model for thesis methodology chapter
 
 ================================================================================
