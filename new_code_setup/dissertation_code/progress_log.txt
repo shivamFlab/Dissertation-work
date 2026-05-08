@@ -473,3 +473,47 @@ NOTE: The synthetic inversion is quick (~20 min per model in MATLAB) because
 the dataset is small (30 periods). Run all 3 in a single session.
 
 ================================================================================
+
+--------------------------------------------------------------------------------
+DATE: 2026-05-09
+TASK: Synthetic MT data output figures from professor's code
+SCRIPT: plot_synthetic_outputs.py
+STATUS: Pre-inversion figure done — posterior recovery PENDING (needs MATLAB)
+--------------------------------------------------------------------------------
+
+SOURCE OF DATA
+--------------
+Data files read from professor's MATLAB script create_MT_dataset.m:
+  MT_DC_function/MT_data_Z.dat   (Period, Re(Z), Im(Z), Error)
+  MT_DC_function/MT_data.dat     (Period, appres, appres_err, phase, phase_err)
+
+No new synthetic data was generated. The Python script only reads these
+existing files and produces publication-quality figures from them.
+
+PROFESSOR'S MODEL (create_MT_dataset.m, lines 6-8)
+----------------------------------------------------
+  Layer 1:   0 –  50 km    100 Ohm.m    (upper crust)
+  Layer 2:  50 – 150 km  10000 Ohm.m   (lithospheric mantle)
+  Layer 3: 150+ km           10 Ohm.m   (asthenosphere)
+  Periods: 11 log-spaced from 1 to 10000 s
+  Noise:   3% Gaussian on |Z|
+
+OUTPUT GENERATED
+----------------
+  output/synthetic_MT_data.png
+    3-panel: true model (staircase) | apparent resistivity | phase
+    Noise-free forward response (black line) vs. synthetic noisy
+    observations (blue dots with error bars).
+    Ready for thesis methodology chapter (validation section).
+
+PENDING (before thesis submission)
+------------------------------------
+  [ ] Run MATLAB rj-MCMC inversion on MT_data_Z.dat:
+        (already in correct location — just run Bayesian_1D_MTDC_J_looped.m)
+  [ ] Post-process synthetic chains (A_02_process_chains.m)
+  [ ] Add posterior recovery panel to plot_synthetic_outputs.py:
+        -- Overlay posterior PDF on true model (left panel)
+        -- Show NRMS of synthetic data fit
+        -- This proves the inversion correctly recovers the known true model
+
+================================================================================
