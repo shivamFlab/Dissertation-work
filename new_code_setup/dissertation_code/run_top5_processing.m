@@ -4,7 +4,9 @@
 
 clc; close all;
 
-TOP5 = {'IAL37_05', 'IAJ39_05', 'CON27_05', 'OKU32_05', 'GAX54_05'};
+% TOP5 = {'IAL37_05', 'IAJ39_05', 'CON27_05', 'OKU32_05', 'GAX54_05'}; 
+TOP5 = {'SYN_3L_05'};
+
 
 base = fileparts(mfilename('fullpath'));
 proc = fullfile(base, 'Process_All_Chains');
