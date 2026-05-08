@@ -22,3 +22,6 @@ thesis/*.pdf
 # Misc
 temp.txt
 *.zip
+
+# Reference PDFs (large, not source code)
+*.pdf
