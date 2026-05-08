@@ -9,8 +9,8 @@ The study area encompasses the eastern half of North America, defined approximat
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\textwidth]{figures/MT_master_map.png}
-  \caption[MT dimensionality classification across Eastern North America]{MT dimensionality classification for the merged USArray and USMTArray station catalogue across Eastern North America. Stations are coloured by their dimensionality category: 1D-strong (dark green), 1D-moderate (light green), 3D-like (red), and ambiguous (yellow). The broad geographical spread of the catalogue ensures good coverage of the main tectonic provinces discussed in the text.}
+  \includegraphics[width=0.90\textwidth]{figures/MT_dimensionality_map.png}
+  \caption[MT dimensionality classification across Eastern North America]{MT dimensionality classification for the merged USArray and USMTArray station catalogue across Eastern North America. Stations are coloured by their Bahr phase-sensitive skew category: 1D-strong (dark green, $|\beta|<0.10$), 1D-moderate (light green, $0.10\leq|\beta|<0.20$), ambiguous (orange, $0.20\leq|\beta|<0.35$), and 3D-like (red, $|\beta|\geq0.35$). The broad geographical spread of the catalogue ensures good coverage of the main tectonic provinces discussed in the text.}
   \label{fig:master_map}
 \end{figure}
 
@@ -55,8 +55,8 @@ After applying the 1D-strong criterion ($|\beta|<0.10$), \textbf{209 stations} w
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/MT_1D_strong_with_geology.png}
-  \caption[1D-strong stations overlaid on geological map]{The 209 1D-strong stations overlaid on a simplified geological map of Eastern North America, illustrating the coverage of Archean, Proterozoic, and Palaeozoic geological provinces.}
+  \includegraphics[width=0.88\textwidth]{figures/MT_professional_map.png}
+  \caption[MT dimensionality map with geological overlays and tectonic provinces]{MT station dimensionality across Eastern North America overlaid with major fault systems (dark red) and dyke/sill complexes (purple). Station colours follow the Bahr skew classification. Tectonic province labels indicate the key geological terranes sampled by the dataset. Scale bar and inset context map are provided for reference. Map produced from USArray and USMTArray data using the IRIS EMTF archive.}
   \label{fig:geology_map}
 \end{figure}
 
@@ -88,6 +88,13 @@ Figure~\ref{fig:qc_grid} shows the apparent-resistivity and phase curves for the
   \includegraphics[width=0.90\textwidth]{figures/Selected_Stations_ZDET.png}
   \caption[Determinant apparent resistivity for the selected stations]{Determinant apparent resistivity as a function of period for the selected 1D-strong stations, illustrating the spread of resistivity values across the Eastern North America working set and the period band ($\sim 10^{0}$--$10^{4}$\,s) used in the inversions.}
   \label{fig:zdet_rho}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/MT_Selected_1D_Strong_Colorful.png}
+  \caption[Final selection of 23 MT stations for Bayesian inversion]{Geographic distribution of the final 23 MT stations selected for transdimensional Bayesian inversion, plotted over surface lithology. Stations (green circles, $n=23$) were chosen from the 1D-strong pool to maximise tectonic diversity, covering the Superior craton, Midcontinent Rift System, Illinois Basin, Appalachian fold belt, Coastal Plain, and Gulf Coast Basin. Station names indicate the host array (USArray or USMTArray) and deployment year.}
+  \label{fig:selected_stations_map}
 \end{figure}
 
 \begin{figure}[H]
