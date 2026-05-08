@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Large old code archives (not part of active workflow)
+Code after MTE/
+Codes/
+
+# Raw inversion chain outputs (7 GB+, reproduce with MATLAB scripts)
+new_code_setup/dissertation_code/output/inversions/
+new_code_setup/dissertation_code/output/results/
+
+# LaTeX build artifacts
+thesis/*.aux
+thesis/*.log
+thesis/*.toc
+thesis/*.out
+thesis/*.lof
+thesis/*.lot
+thesis/*.pdf
+
+# Misc
+temp.txt
+*.zip

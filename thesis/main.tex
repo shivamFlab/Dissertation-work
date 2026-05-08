@@ -1,0 +1,286 @@
+% ================================================================
+%  IIT ROORKEE M.Tech THESIS
+%  1D Transdimensional Bayesian Inversion of MT Data
+%  Eastern North America
+% ================================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- PACKAGES ----------
+\usepackage[top=1in,bottom=1in,left=1.5in,right=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{50pt}
+  {\parindent \z@ \raggedright \normalfont
+    \huge\bfseries #1\par\nobreak
+    \vskip 30pt
+  }}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{-50pt}
+  {\parindent \z@ \centering \normalfont
+    \huge\bfseries #1\par\nobreak
+    \vskip 30pt
+  }}
+\makeatother
+
+% ---------- FILL IN YOUR DETAILS ----------
+\newcommand{\ThesisTitle}{1D Transdimensional Bayesian Inversion of Magnetotelluric Data from Eastern North America}
+\newcommand{\AuthorName}{SHIVAM KANCHOLE}
+\newcommand{\Programme}{Geophysical Technology}
+\newcommand{\Department}{DEPARTMENT OF EARTH SCIENCES}
+\newcommand{\DepartmentSmall}{Department Of Earth Sciences}
+\newcommand{\SupervisorName}{Prof. Arun Singh}
+\newcommand{\SupervisorTitle}{Assistant Professor}
+\newcommand{\SubmissionMonth}{May}
+\newcommand{\SubmissionYear}{2026}
+\newcommand{\rollNumber}{21411030}
+
+% ---------- FORMATTING ----------
+\onehalfspacing
+\bibliographystyle{apalike}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ================================================================
+\begin{document}
+% ================================================================
+
+\pagenumbering{roman}
+
+\input{titlepage}
+\input{declaration}
+\input{abstract}
+\input{acknowledgement}
+
+% ----------------------------------------------------------------
+%  TOC / LOF / LOT
+% ----------------------------------------------------------------
+\tableofcontents\clearpage
+\listoffigures\addcontentsline{toc}{chapter}{List of Figures}\clearpage
+\listoftables\addcontentsline{toc}{chapter}{List of Tables}\clearpage
+
+% ----------------------------------------------------------------
+%  LIST OF ABBREVIATIONS
+% ----------------------------------------------------------------
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{longtable}{@{}p{3.5cm}p{10.5cm}@{}}
+  \toprule \textbf{Abbreviation} & \textbf{Full Form} \\ \midrule \endhead \bottomrule \endfoot
+  MT        & Magnetotelluric \\
+  EM        & Electromagnetic \\
+  RJMCMC    & Reversible-Jump Markov Chain Monte Carlo \\
+  MCMC      & Markov Chain Monte Carlo \\
+  MH        & Metropolis--Hastings \\
+  PT        & Parallel Tempering \\
+  PDF       & Probability Density Function \\
+  KL        & Kullback--Leibler (divergence) \\
+  nRMS      & Normalised Root-Mean-Square (misfit) \\
+  LAB       & Lithosphere--Asthenosphere Boundary \\
+  ENA       & Eastern North America \\
+  EMTF      & Electromagnetic Transfer Function \\
+  IRIS      & Incorporated Research Institutions for Seismology \\
+  USArray   & US Seismic Array (EarthScope) \\
+  USMTArray & US Magnetotelluric Array \\
+  MECMUS    & Magnetotelluric-based Electrical Conductivity Model of the United States \\
+  1D        & One-dimensional \\
+  2D        & Two-dimensional \\
+  3D        & Three-dimensional \\
+\end{longtable}
+\clearpage
+
+% ================================================================
+%  MAIN MATTER
+% ================================================================
+\pagenumbering{arabic}
+
+\input{introduction}
+\input{literature_review}
+\input{methodology}
+\input{results}
+\input{conclusions}
+
+% ================================================================
+%  REFERENCES
+% ================================================================
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+
+\providecommand{\natexlab}[1]{#1}
+\makeatletter\def\NAT@force@numbers{}\makeatother
+\begin{thebibliography}{99}
+
+\bibitem[\protect\citeauthoryear{Bodin and Sambridge}{2009}]{bodin2009}
+Bodin, T. and Sambridge, M. (2009).
+\textit{Seismic tomography with the reversible jump algorithm.}
+Geophysical Journal International, 178(3), 1411--1436.
+
+\bibitem[\protect\citeauthoryear{Cagniard}{1953}]{cagniard1953}
+Cagniard, L. (1953).
+\textit{Basic theory of the magnetotelluric method of geophysical prospecting.}
+Geophysics, 18(3), 605--635.
+
+\bibitem[\protect\citeauthoryear{Caldwell et al.}{2004}]{caldwell2004}
+Caldwell, T. G., Bibby, H. M. and Brown, C. (2004).
+\textit{The magnetotelluric phase tensor.}
+Geophysical Journal International, 158(2), 457--469.
+
+\bibitem[\protect\citeauthoryear{Chave and Jones}{2012}]{chave2012}
+Chave, A. D. and Jones, A. G. (Eds.) (2012).
+\textit{The Magnetotelluric Method: Theory and Practice.}
+Cambridge University Press, Cambridge.
+
+\bibitem[\protect\citeauthoryear{Constable et al.}{1987}]{constable1987}
+Constable, S. C., Parker, R. L. and Constable, C. G. (1987).
+\textit{Occam's inversion: a practical algorithm for generating smooth models from electromagnetic sounding data.}
+Geophysics, 52(3), 289--300.
+
+\bibitem[\protect\citeauthoryear{Forsyth and Li}{2005}]{forsyth2005}
+Forsyth, D. W. and Li, A. (2005).
+\textit{Array-analysis of two-dimensional variations in surface wave phase velocity and azimuthal anisotropy in the presence of multipathing interference.}
+In: Levander, A. and Nolet, G. (Eds.) Seismic Earth: Array Analysis of Broadband Seismograms. AGU Monograph, 157, 81--97.
+
+\bibitem[\protect\citeauthoryear{Gamble et al.}{1979}]{gamble1979}
+Gamble, T. D., Goubau, W. M. and Clarke, J. (1979).
+\textit{Magnetotellurics with a remote magnetic reference.}
+Geophysics, 44(1), 53--68.
+
+\bibitem[\protect\citeauthoryear{Geyer}{1991}]{geyer1991}
+Geyer, C. J. (1991).
+\textit{Markov chain Monte Carlo maximum likelihood.}
+In Computing Science and Statistics: Proceedings of the 23rd Symposium on the Interface, 156--163.
+
+\bibitem[\protect\citeauthoryear{Green}{1995}]{green1995}
+Green, P. J. (1995).
+\textit{Reversible jump Markov chain Monte Carlo computation and Bayesian model determination.}
+Biometrika, 82(4), 711--732.
+
+\bibitem[\protect\citeauthoryear{Hastings}{1970}]{hastings1970}
+Hastings, W. K. (1970).
+\textit{Monte Carlo sampling methods using Markov chains and their applications.}
+Biometrika, 57(1), 97--109.
+
+\bibitem[\protect\citeauthoryear{Kelbert et al.}{2011}]{kelbert2011}
+Kelbert, A., Erofeeva, S., Trabant, C., Karstens, R. and Van Fossen, M. (2011).
+\textit{IRIS DMC data services products: EMTF, the magnetotelluric transfer functions.}
+\url{https://doi.org/10.17611/DP/EMTF.1}
+
+\bibitem[\protect\citeauthoryear{Kelbert et al.}{2019}]{kelbert2019}
+Kelbert, A., Bedrosian, P. A. and Murphy, B. S. (2019).
+\textit{The first detailed electrical resistivity model of the conterminous United States.}
+In: Thurner, S. (Ed.) Lithospheric Architecture and Dynamics: Insights from EarthScope's USArray. American Geophysical Union Monograph.
+
+\bibitem[\protect\citeauthoryear{Kirby et al.}{2016}]{kirby2016}
+Kirby, E., Lucas, L. C. and Biasi, G. (2016).
+\textit{Structure and kinematics of the Appalachian orogen from broadband seismic experiments.}
+Geoscience, 6, 209--225.
+
+\bibitem[\protect\citeauthoryear{Li et al.}{2003}]{li2003}
+Li, A., Fischer, K. M., Wysession, M. E. and Clarke, T. J. (2003).
+\textit{Mantle discontinuities and temperature under the North American continental keel.}
+Nature, 395, 160--163.
+
+\bibitem[\protect\citeauthoryear{Malinverno}{2002}]{malinverno2002}
+Malinverno, A. (2002).
+\textit{Parsimonious Bayesian Markov chain Monte Carlo inversion in a nonlinear geophysical problem.}
+Geophysical Journal International, 151(3), 675--688.
+
+\bibitem[\protect\citeauthoryear{Malinverno and Briggs}{2004}]{malinverno2004}
+Malinverno, A. and Briggs, V. A. (2004).
+\textit{Expanded uncertainty quantification in inverse problems: hierarchical Bayes and empirical Bayes.}
+Geophysics, 69(4), 1005--1016.
+
+\bibitem[\protect\citeauthoryear{Manassero et al.}{2020}]{manassero2020}
+Manassero, M. C., Afonso, J. C., Zyserman, F., Zlotnik, S. and Fomin, I. (2020).
+\textit{A reversible-jump Markov chain Monte Carlo algorithm for 1D and 2D magnetotelluric inversion.}
+Geophysical Journal International, 223(3), 1851--1875.
+
+\bibitem[\protect\citeauthoryear{Metropolis et al.}{1953}]{metropolis1953}
+Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H. and Teller, E. (1953).
+\textit{Equation of state calculations by fast computing machines.}
+Journal of Chemical Physics, 21(6), 1087--1092.
+
+\bibitem[\protect\citeauthoryear{Minsley}{2011}]{minsley2011}
+Minsley, B. J. (2011).
+\textit{A trans-dimensional Bayesian Markov chain Monte Carlo algorithm for model assessment using frequency-domain electromagnetic data.}
+Geophysical Journal International, 187(1), 252--272.
+
+\bibitem[\protect\citeauthoryear{Murphy et al.}{2023}]{murphy2023}
+Murphy, B. S., Bedrosian, P. A. and Kelbert, A. (2023).
+\textit{MECMUS: Magnetotelluric-based Electrical Conductivity Model of the conterminous United States.}
+U.S. Geological Survey data release, \url{https://doi.org/10.5066/P9IZWFXZ}
+
+\bibitem[\protect\citeauthoryear{Ogawa and Uchida}{1996}]{ogawa1996}
+Ogawa, Y. and Uchida, T. (1996).
+\textit{A two-dimensional magnetotelluric inversion assuming Gaussian static shift.}
+Geophysical Journal International, 126(1), 69--76.
+
+\bibitem[\protect\citeauthoryear{Sambridge et al.}{2006}]{sambridge2006}
+Sambridge, M., Gallagher, K., Jackson, A. and Rickwood, P. (2006).
+\textit{Trans-dimensional inverse problems, model comparison and the evidence.}
+Geophysical Journal International, 167(2), 528--542.
+
+\bibitem[\protect\citeauthoryear{Sambridge}{2014}]{sambridge2014}
+Sambridge, M. (2014).
+\textit{A parallel tempering algorithm for probabilistic sampling and multimodal optimization.}
+Geophysical Journal International, 196(1), 357--374.
+
+\bibitem[\protect\citeauthoryear{Shen et al.}{2013}]{shen2013}
+Shen, W., Ritzwoller, M. H., Schulte-Pelkum, V. and Lin, F.-C. (2013).
+\textit{Joint inversion of surface wave dispersion and receiver functions: a Bayesian Monte-Carlo approach.}
+Geophysical Journal International, 192(2), 807--836.
+
+\bibitem[\protect\citeauthoryear{Tikhonov}{1950}]{tikhonov1950}
+Tikhonov, A. N. (1950).
+\textit{On determining electrical characteristics of the deep layers of the Earth's crust.}
+Doklady Akademii Nauk SSSR, 73(2), 295--297.
+
+\bibitem[\protect\citeauthoryear{van der Lee and Nolet}{1997}]{vanderlee1997}
+van der Lee, S. and Nolet, G. (1997).
+\textit{Upper mantle S velocity structure of North America.}
+Journal of Geophysical Research, 102(B10), 22815--22838.
+
+\bibitem[\protect\citeauthoryear{Wait}{1954}]{wait1954}
+Wait, J. R. (1954).
+\textit{On the relation between telluric currents and the Earth's magnetic field.}
+Geophysics, 19(2), 281--289.
+
+\bibitem[\protect\citeauthoryear{Wait}{1981}]{wait1981}
+Wait, J. R. (1981).
+\textit{Wave Propagation Theory.}
+Pergamon Press, New York.
+
+\bibitem[\protect\citeauthoryear{Wannamaker et al.}{1986}]{wannamaker1986}
+Wannamaker, P. E., Stodt, J. A. and Rijo, L. (1986).
+\textit{Two-dimensional topographic responses in magnetotellurics modelled using finite elements.}
+Geophysics, 51(11), 2131--2144.
+
+\bibitem[\protect\citeauthoryear{Xiang et al.}{2018}]{xiang2018}
+Xiang, E., Guo, R., Thiel, S., Liu, J. and Liu, H. (2018).
+\textit{Bayesian inversion of magnetotelluric data using transdimensional sampling.}
+Geophysical Journal International, 213(3), 1751--1767.
+
+\end{thebibliography}
+
+% ================================================================
+\end{document}
+% ================================================================

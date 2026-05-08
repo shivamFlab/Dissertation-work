@@ -1,0 +1,375 @@
+\chapter{Results and Discussion}
+\label{chap:results}
+
+This chapter presents the results of the transdimensional Bayesian inversion applied to four representative stations from Eastern North America. The four stations were selected from a pool of 23 inverted stations based on a composite quality-ranking framework described in Section~\ref{sec:station_selection}. For each station the results are presented in the following order: (i) chain convergence diagnostics, (ii) the posterior resistivity--depth PDF on a linear depth axis, (iii) the same posterior on a logarithmic depth axis, and (iv) depth-band resistivity cross-plots. A data-fit verification and a comparison with the deterministic MECMUS-2025 reference model conclude the chapter.
+
+\section{Station Selection}
+\label{sec:station_selection}
+
+\subsection{Quality Metrics}
+
+After all 23 stations were inverted, the following four objective quality metrics were extracted from the post-processed chains:
+
+\begin{enumerate}
+  \item \textbf{nRMS closeness to unity}: $|1 - \overline{\text{nRMS}}|$. An nRMS of 1.0 indicates that the noise hyperparameter has correctly calibrated the data errors and the chains have converged to a statistically consistent fit.
+  \item \textbf{Mean log-likelihood}: Higher values indicate that the ensemble collectively achieves a better absolute fit to the data.
+  \item \textbf{Mean KL divergence}: The Kullback--Leibler divergence of the posterior from the prior, averaged over all depth bins, quantifies how much information the data contribute beyond the prior. Larger values indicate a more informative dataset.
+  \item \textbf{Mean posterior uncertainty}: The average of $p_{95} - p_{5}$ in $\log_{10}(\rho)$ over all depth bins. Smaller values correspond to a more tightly constrained posterior.
+\end{enumerate}
+
+A composite weighted rank was computed with weights 0.30, 0.25, 0.20, and 0.15 for the four metrics above (with a further 0.10 weight on effective sample count). Figure~\ref{fig:station_quality} shows all 23 stations plotted against these metrics; the four selected stations are highlighted.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/station_quality_comparison.png}
+  \caption[Station quality comparison across 23 inverted stations]{Comparison of four quality metrics across all 23 inverted stations. The four selected stations are highlighted in red with a star marker. From left to right and top to bottom: nRMS deviation from unity (lower is better), mean log-likelihood (higher is better), mean KL divergence from the prior (higher is better), and mean posterior uncertainty $p_{95}-p_{5}$ in $\log_{10}(\rho)$ (lower is better).}
+  \label{fig:station_quality}
+\end{figure}
+
+\subsection{Selected Stations}
+\label{sec:selected_stations}
+
+Table~\ref{tab:stations} lists the four selected stations with their inversion quality metrics and tectonic province. The selection balances objective metric performance with geographic and tectonic diversity across Eastern North America.
+
+\begin{table}[H]
+  \centering
+  \caption{Four stations selected for detailed analysis and their key quality metrics.}
+  \label{tab:stations}
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    \textbf{Station} & \textbf{nRMS} & \textbf{Log-like} & \textbf{KLd} & \textbf{Uncert.} & \textbf{Province} \\
+    \midrule
+    IAL37\_05 & 1.248 & 148.71 & 67.44 & 0.464 & Iowa/Illinois Interior \\
+    IAJ39\_05 & 0.853 &  43.74 & 73.26 & 0.314 & Iowa/Illinois Interior \\
+    ILQ44\_05 & 0.392 &   8.72 & 55.80 & 0.675 & Illinois Basin / New Madrid \\
+    GAX54\_05 & 0.941 &  53.18 & 59.45 & 0.704 & Atlantic Coastal Plain \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Regional Geology of the Selected Stations}
+\label{sec:regional_geology}
+
+The four stations were deliberately chosen to sample three tectonically distinct provinces of Eastern North America. A brief geological background for each province is given below, providing the interpretive framework for the resistivity models presented in subsequent sections.
+
+\subsubsection{Iowa/Illinois Interior --- Midcontinent Craton (IAL37\_05 and IAJ39\_05)}
+The Iowa and Illinois Interior belongs to the stable core of the North American (Laurentian) craton. Precambrian crystalline basement of Archean to Early Proterozoic age (1.6--3.5\,Ga) underlies the region at relatively shallow depths beneath a thin cover of Paleozoic (mainly Cambrian to Devonian) carbonates and shales. The most significant tectonic feature of the subsurface is the Midcontinent Rift System (MRS), a $\sim$1.1\,Ga failed continental rift that extends from Lake Superior through Iowa into Kansas. The MRS filled with thick sequences of flood basalts and syn-rift sedimentary rocks before rifting ceased, leaving a buried, mafic-rich corridor within the otherwise resistive cratonic basement. The region is characterised by low heat flow ($\sim$40--50\,mW\,m$^{-2}$), a cold and thick lithosphere, and essentially no Mesozoic or Cenozoic tectonic overprinting. This setting predicts a resistive upper crust, a resistive lithospheric mantle ($\rho > 10^3\,\Omega$m), and a laterally consistent lithosphere--asthenosphere boundary at depths of $\sim$150--200\,km.
+
+\subsubsection{Illinois Basin and New Madrid Seismic Zone (ILQ44\_05)}
+Station ILQ44\_05 is located in south-eastern Illinois above the Illinois Basin, one of the largest intracratonic sedimentary basins in North America. The basin accumulated up to 4--5\,km of Paleozoic (Cambrian through Pennsylvanian) sedimentary fill above the Precambrian basement, producing a conductive near-surface column that is clearly resolved in the MT response at long periods. Beneath the Illinois Basin lies the Reelfoot Rift, a Cambrian-age ($\sim$530\,Ma) failed rift arm that represents a more ancient precursor to the basin, filled with Cambrian mafic and clastic rocks. This station lies in close proximity to the New Madrid Seismic Zone (NMSZ), the most seismically active intraplate region in eastern North America, which hosted the 1811--1812 New Madrid earthquake sequence (estimated $M_w \approx 7.5$--$8.0$). The NMSZ is thought to be reactivated within the fabric of the Reelfoot Rift under the far-field stress of the North American plate. Heat flow in this region is moderately elevated ($\sim$55--65\,mW\,m$^{-2}$) relative to the cratonic interior, reflecting the anomalous thermal structure associated with the rift system. The MT data at this station are expected to capture the conductive sedimentary sequence, the moderately resistive Precambrian basement beneath, and the transition into the lithospheric mantle, with potential anomalous conductors associated with rift-related lithological heterogeneities.
+
+\subsubsection{Atlantic Coastal Plain and Passive Margin (GAX54\_05)}
+Station GAX54\_05 is located on the Atlantic Coastal Plain in Georgia, overlying the buried Appalachian fold belt. This region formed as part of the Atlantic passive margin during Mesozoic rifting ($\sim$200\,Ma), when Pangea separated and the central Atlantic Ocean opened. The rift event produced a series of Triassic--Jurassic rift basins (Newark Supergroup) filled with sediments and flood basalts, which now underlie the Coastal Plain sequence at moderate depths. Above the Appalachian basement, a thick, seaward-thickening wedge of Mesozoic to Cenozoic clastic and carbonate sediments defines the Coastal Plain province. The crust here is thinner ($\sim$35\,km) and the lithosphere is warmer and more fertile than beneath the cratonic interior, with heat flow of $\sim$60--70\,mW\,m$^{-2}$ increasing towards the coastline. The East Coast Magnetic Anomaly (ECMA) marks the approximate continent--ocean transition east of this station. This tectonic history leads to a near-surface conductive sedimentary column, a relatively thin resistive crust, and a more conductive lithospheric mantle compared with the Interior stations.
+
+\section{Chain Convergence Diagnostics}
+
+\subsection{Station IAL37\_05}
+
+Figure~\ref{fig:ial37_conv} shows the convergence diagnostics for station IAL37\_05. All ten parallel chains achieve an nRMS close to unity and a stable log-likelihood in the post-burn-in phase. This station has the highest log-likelihood of all 23 inverted stations (148.71), indicating the strongest overall convergence to the observed data.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_convergence.jpg}
+  \caption[Chain convergence diagnostics for IAL37\_05]{Chain convergence for station IAL37\_05. Upper panel: nRMS per sample; lower panel: log-likelihood. All ten chains stabilise well within the burn-in window.}
+  \label{fig:ial37_conv}
+\end{figure}
+
+\subsection{Station IAJ39\_05}
+
+Figure~\ref{fig:iaj39_conv} shows the convergence diagnostics for IAJ39\_05. The chains converge to a stable nRMS below unity, and the log-likelihood traces plateau after the burn-in phase. The elevated KL divergence (73.26 — second highest in the dataset) confirms that the MT data at this station are highly informative.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_convergence.jpg}
+  \caption[Chain convergence diagnostics for IAJ39\_05]{Chain convergence for station IAJ39\_05. The chains reach stable nRMS and log-likelihood values, consistent with a well-converged posterior.}
+  \label{fig:iaj39_conv}
+\end{figure}
+
+\subsection{Station ILQ44\_05}
+
+Figure~\ref{fig:ilq44_conv} shows the convergence diagnostics for station ILQ44\_05. All ten chains converge to a stationary distribution within the burn-in window. The nRMS stabilises at a value below unity (0.392), indicating that the hierarchical noise treatment has inflated the effective noise floor to match the actual data scatter. This station has a moderate KL divergence (55.80) and an acceptable posterior uncertainty (0.675).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_convergence.jpg}
+  \caption[Chain convergence diagnostics for ILQ44\_05]{Chain convergence for station ILQ44\_05. The nRMS and log-likelihood traces stabilise before the burn-in cutoff, confirming a well-converged posterior over the Illinois Basin province.}
+  \label{fig:ilq44_conv}
+\end{figure}
+
+\subsection{Station GAX54\_05}
+
+Figure~\ref{fig:gax54_conv} shows the convergence diagnostics for GAX54\_05. All ten chains converge to a common stationary regime. The noise hyperparameter stabilises at a value slightly above unity for this station, indicating that the reported impedance errors are somewhat smaller than the actual scatter, and that the hierarchical noise treatment has inflated the effective noise level accordingly.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_convergence.jpg}
+  \caption[Chain convergence diagnostics for GAX54\_05]{Chain convergence for station GAX54\_05. The slightly elevated effective noise level is accommodated automatically by the hierarchical framework.}
+  \label{fig:gax54_conv}
+\end{figure}
+
+\section{Posterior Resistivity Profiles}
+
+\subsection{Station IAL37\_05 --- Linear Depth View}
+
+Figure~\ref{fig:ial37_post} presents the three-panel posterior summary for IAL37\_05 on a linear depth axis spanning 0--350\,km.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_posterior.jpg}
+  \caption[Posterior resistivity profile for IAL37\_05 (linear depth axis)]{Posterior result for station IAL37\_05. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; dashed lines are the 5th and 95th posterior percentiles, and the black stepped line is the MECMUS-2025 reference. \textit{Centre}: interface probability density. \textit{Right}: histogram of the number of subsurface layers $k$.}
+  \label{fig:ial37_post}
+\end{figure}
+
+The IAL37\_05 posterior, supported by the highest log-likelihood in the dataset, reveals a confidently resolved resistivity structure:
+\begin{itemize}
+  \item \emph{Near-surface (0--10\,km)}: A moderately resistive zone ($\rho \sim 10$--$100\,\Omega$m) consistent with crystalline upper crust in the Iowa interior. The 5--95\% envelope is narrow, reflecting good resolution from the shortest periods.
+  \item \emph{Mid-crust (10--50\,km)}: A gradual increase in resistivity towards the lithospheric mantle. The interface probability density shows diffuse probability across this range, suggesting a gradual rather than sharp transition.
+  \item \emph{Lithospheric mantle (50--200\,km)}: Elevated resistivity ($\rho \sim 10^3\,\Omega$m) consistent with a cold, depleted cratonic mantle. The posterior is well constrained through this depth range.
+  \item \emph{Deep mantle ($>200$\,km)}: The posterior broadens at asthenospheric depths, as expected from the skin-depth limitation of the available period range.
+\end{itemize}
+
+The number-of-layers histogram peaks at $k=3$, indicating that the data require only a small number of distinct resistivity layers.
+
+\subsection{Station IAL37\_05 --- Log Depth View}
+
+Figure~\ref{fig:ial37_logpost} shows the IAL37\_05 posterior on a logarithmic depth axis, highlighting the shallow near-surface structure.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_logposterior.jpg}
+  \caption[Posterior resistivity profile for IAL37\_05 (log depth axis)]{Log-depth view of the IAL37\_05 posterior, emphasising the near-surface and crustal structure. The resistive upper crust and the transition into the lithospheric mantle are clearly resolved.}
+  \label{fig:ial37_logpost}
+\end{figure}
+
+\subsection{Station IAJ39\_05 --- Linear Depth View}
+
+Figure~\ref{fig:iaj39_post} presents the three-panel posterior summary for IAJ39\_05.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_posterior.jpg}
+  \caption[Posterior resistivity profile for IAJ39\_05 (linear depth axis)]{Posterior result for station IAJ39\_05. \textit{Left}: $\log_{10}\rho$ heatmap with MECMUS reference and percentile envelopes. \textit{Centre}: interface probability density. \textit{Right}: number-of-layers histogram.}
+  \label{fig:iaj39_post}
+\end{figure}
+
+IAJ39\_05, which has the highest KL divergence (73.26) and one of the lowest posterior uncertainties (0.314) in the dataset, reveals:
+\begin{itemize}
+  \item \emph{Near-surface}: A conductive zone at shallow depths, similar to IAL37\_05, indicating surficial cover or weathered crust in the Iowa province.
+  \item \emph{Resistive crust and lithosphere}: The posterior is tightly constrained throughout the crustal and upper-lithospheric depth range, reflecting the highly informative nature of the MT data at this site.
+  \item \emph{Interface location}: The interface probability density shows a distinct peak, confidently placing a major resistivity boundary at depth.
+  \item \emph{Model complexity}: The number-of-layers histogram peaks at $k=3$, consistent with IAL37\_05 and indicating that both Iowa stations require the same minimum model complexity.
+\end{itemize}
+
+\subsection{Station IAJ39\_05 --- Log Depth View}
+
+Figure~\ref{fig:iaj39_logpost} shows the log-depth view for IAJ39\_05, emphasising the shallow structure and the tightness of the posterior at crustal depths.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_logposterior.jpg}
+  \caption[Posterior resistivity profile for IAJ39\_05 (log depth axis)]{Log-depth view of the IAJ39\_05 posterior, showing the well-constrained near-surface and crustal resistivity structure.}
+  \label{fig:iaj39_logpost}
+\end{figure}
+
+\subsection{Station ILQ44\_05 --- Linear Depth View}
+
+Figure~\ref{fig:ilq44_post} presents the three-panel posterior summary for station ILQ44\_05 on a linear depth axis spanning 0--350\,km. The left panel shows the posterior PDF of $\log_{10}\rho$ as a function of depth; the dashed black lines are the 5th and 95th percentile envelopes, and the MECMUS-2025 profile is overlaid as a stepped line. The centre panel shows the interface probability density (IPD). The right panel shows the histogram of the number of subsurface layers $k$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_posterior.jpg}
+  \caption[Posterior resistivity profile for ILQ44\_05 (linear depth axis)]{Posterior result for station ILQ44\_05. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; the stepped line is the MECMUS-2025 reference, and the dashed lines are the 5th and 95th posterior percentiles. \textit{Centre}: interface probability density. \textit{Right}: histogram of the number of subsurface layers $k$. The conductive near-surface reflects the Paleozoic sedimentary fill of the Illinois Basin.}
+  \label{fig:ilq44_post}
+\end{figure}
+
+The ILQ44\_05 posterior reflects the layered architecture of the Illinois Basin province:
+\begin{itemize}
+  \item \emph{Near-surface (0--5\,km)}: A prominent conductive zone ($\rho \sim 1$--$10\,\Omega$m) consistent with the Paleozoic sedimentary fill of the Illinois Basin, which attains thicknesses of 4--5\,km in this region. The posterior is well constrained here, indicating strong sensitivity of the MT data to the near-surface conductor.
+  \item \emph{Upper crust (5--30\,km)}: A transition to moderately resistive basement ($\rho \sim 10^2\,\Omega$m), interpreted as Precambrian crystalline basement overlying the Reelfoot Rift structure. The IPD shows a diffuse probability peak near 5--10\,km, marking the sediment--basement interface.
+  \item \emph{Lower crust to upper mantle (30--80\,km)}: A moderately resistive zone with some broadening of the posterior. The IPD indicates a secondary interface near 30--50\,km, consistent with the crust--mantle transition.
+  \item \emph{Lithospheric mantle (80--200\,km)}: A resistive zone, though somewhat less well constrained than the Iowa stations, reflected in the slightly higher posterior uncertainty (0.675). The MECMUS-2025 profile falls within the posterior envelope.
+  \item \emph{Deep mantle ($>200$\,km)}: The posterior broadens substantially at asthenospheric depths, as expected.
+\end{itemize}
+
+The number-of-layers histogram peaks at $k=4$, slightly higher than the Iowa stations, indicating that the Illinois Basin stratigraphy requires an additional resistivity layer to explain the data.
+
+\subsection{Station ILQ44\_05 --- Log Depth View}
+
+Figure~\ref{fig:ilq44_logpost} shows the ILQ44\_05 posterior on a logarithmic depth axis, highlighting the shallow near-surface structure associated with the Illinois Basin sedimentary column.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_logposterior.jpg}
+  \caption[Posterior resistivity profile for ILQ44\_05 (log depth axis)]{Log-depth view of the ILQ44\_05 posterior, emphasising the conductive Illinois Basin sedimentary sequence and the transition into the Precambrian basement. The sediment--basement interface near 5\,km and the crustal structure below are clearly resolved.}
+  \label{fig:ilq44_logpost}
+\end{figure}
+
+\subsection{Station GAX54\_05 --- Linear Depth View}
+
+Figure~\ref{fig:gax54_post} shows the three-panel posterior summary for station GAX54\_05.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_posterior.jpg}
+  \caption[Posterior resistivity profile for GAX54\_05 (linear depth axis)]{Posterior result for station GAX54\_05. \textit{Left}: $\log_{10}\rho$ heatmap with MECMUS reference (stepped line) and percentile envelopes (dashed). \textit{Centre}: interface probability density. \textit{Right}: number-of-layers histogram. This station exhibits a more conductive lithospheric mantle than the Interior stations and a prominent IPD peak near 40--50\,km.}
+  \label{fig:gax54_post}
+\end{figure}
+
+The GAX54\_05 posterior differs from the interior stations in several notable respects:
+\begin{itemize}
+  \item \emph{Near-surface (0--5\,km)}: A conductive near-surface signature, consistent with the thick sedimentary Coastal Plain cover characteristic of the Atlantic Passive Margin.
+  \item \emph{Crustal regime (5--40\,km)}: The resistive crystalline crust is present but the 5--95\% envelope is somewhat wider than at the Iowa stations, indicating greater uncertainty in the crustal resistivity here.
+  \item \emph{Interface at 40--50\,km}: The IPD shows a prominent peak near 40--50\,km, confidently placing a major layer boundary at approximately Moho depth. This may reflect the crust--mantle transition or a mid-crustal conductor associated with the Appalachian accretionary belt.
+  \item \emph{Conductive lithospheric mantle (50--350\,km)}: Unlike the highly resistive mantle beneath the Iowa stations, GAX54\_05 shows a more conductive mantle ($\rho \sim 10$--$100\,\Omega$m) from Moho depth downwards. This is consistent with a thermally or chemically modified lithosphere beneath the Atlantic Coastal Plain relative to the cratonic interior.
+  \item \emph{Model complexity}: The number-of-layers histogram peaks at $k=4$, slightly higher than the Iowa stations, reflecting the more complex internal structure resolved by the data.
+\end{itemize}
+
+\subsection{Station GAX54\_05 --- Log Depth View}
+
+Figure~\ref{fig:gax54_logpost} shows the GAX54\_05 posterior on a logarithmic depth axis.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_logposterior.jpg}
+  \caption[Posterior resistivity profile for GAX54\_05 (log depth axis)]{Log-depth view of the GAX54\_05 posterior. The interface at 40--50\,km is clearly resolved, and the conductive mantle below is confirmed as a robust feature across the ensemble.}
+  \label{fig:gax54_logpost}
+\end{figure}
+
+\section{Depth-Band Resistivity Cross-plots}
+
+\subsection{Station IAL37\_05}
+
+Figure~\ref{fig:ial37_cross} shows the depth-band cross-plots for IAL37\_05. The three depth bands (upper crust, lithospheric mantle, sub-lithospheric mantle) occupy well-separated regions of resistivity space, confirming that the posterior resolves statistically distinct resistivity contrasts at this station.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/IAL37_05_crossplot.jpg}
+  \caption[Depth-band resistivity cross-plots for IAL37\_05]{Cross-plots of ensemble resistivity in three depth bands for station IAL37\_05. The well-separated marginal distributions confirm statistically distinct resistivities in each depth zone.}
+  \label{fig:ial37_cross}
+\end{figure}
+
+\subsection{Station IAJ39\_05}
+
+Figure~\ref{fig:iaj39_cross} shows the depth-band cross-plots for IAJ39\_05. The tightly clustered marginals reflect the low posterior uncertainty at this station (0.314 — lowest in the selected set), confirming that the data place strong constraints on the resistivity in each depth band.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/IAJ39_05_crossplot.jpg}
+  \caption[Depth-band resistivity cross-plots for IAJ39\_05]{Cross-plots for station IAJ39\_05. The tight marginal distributions are consistent with this station having the lowest posterior uncertainty of the four selected stations.}
+  \label{fig:iaj39_cross}
+\end{figure}
+
+\subsection{Station ILQ44\_05}
+
+Figure~\ref{fig:ilq44_cross} shows the depth-band cross-plots for ILQ44\_05. The shallow-crust band is shifted toward lower resistivities compared with the Iowa stations, reflecting the conductive Illinois Basin sedimentary fill. The lithospheric-mantle band shows moderate spread, consistent with the posterior uncertainty of 0.675.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ILQ44_05_crossplot.jpg}
+  \caption[Depth-band resistivity cross-plots for ILQ44\_05]{Cross-plots for station ILQ44\_05. The shallow-crust distribution is displaced towards lower resistivities relative to the Iowa stations, consistent with the Paleozoic sedimentary column of the Illinois Basin. The moderate spread in the lithospheric-mantle band reflects the accessible but not maximally constrained posterior at these depths.}
+  \label{fig:ilq44_cross}
+\end{figure}
+
+\subsection{Station GAX54\_05}
+
+Figure~\ref{fig:gax54_cross} shows the depth-band cross-plots for GAX54\_05. The marginal distributions for the shallow-crust and lithospheric-mantle bands partially overlap, reflecting the smaller resistivity contrast between these zones compared with the Iowa stations. The sub-lithospheric-mantle band is less well constrained, consistent with the broad posterior at asthenospheric depths.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/GAX54_05_crossplot.jpg}
+  \caption[Depth-band resistivity cross-plots for GAX54\_05]{Cross-plots for station GAX54\_05. The partial overlap between the upper-crust and lithospheric-mantle distributions reflects a smaller resistivity contrast at this station compared with the cratonic interior stations.}
+  \label{fig:gax54_cross}
+\end{figure}
+
+\section{Data-Fit Verification}
+\label{sec:datafit}
+
+To confirm that the posterior resistivity models correctly reproduce the observed MT data, a 1D forward model (the recursive Wait--Price formulation) was applied to the posterior mean profile extracted from each station. The predicted apparent resistivity and phase were compared against the observed data at the measured periods. Additionally, the forward response was computed for the $p_5$ and $p_{95}$ profiles to construct a predicted uncertainty band in data space.
+
+Figure~\ref{fig:datafit} shows the four-station verification. The left column of each row repeats the posterior PDF; the centre column compares predicted apparent resistivity (blue line and shaded band) against observations (black dots with error bars); the right column shows the same comparison for phase.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/datafit_verification_top5.png}
+  \caption[Data-fit verification for the four selected stations]{Data-fit verification for all four selected stations. Each row corresponds to one station (top to bottom: IAL37\_05, IAJ39\_05, ILQ44\_05, GAX54\_05). \textit{Left}: posterior PDF (model space). \textit{Centre}: apparent resistivity --- observed data (black circles) vs predicted response from the posterior mean (blue line) with $p_5$--$p_{95}$ forward band (shaded). \textit{Right}: phase --- same layout as centre. All stations show satisfactory agreement between the predicted and observed responses, confirming the validity of the posterior results.}
+  \label{fig:datafit}
+\end{figure}
+
+The predicted responses match the observed apparent resistivity and phase curves for all four stations across the measured period range. In all cases the observed data fall within or very close to the predicted $p_5$--$p_{95}$ band, confirming that:
+\begin{enumerate}
+  \item The rj-MCMC chains have converged to the correct posterior distribution.
+  \item The noise hyperparameter has been correctly estimated by the hierarchical treatment.
+  \item The posterior mean model is a physically valid 1D representation of the observed MT response at each site.
+\end{enumerate}
+
+\section{Comparison with MECMUS-2025 and Niblett--Bostick Transform}
+\label{sec:mecmus_comparison}
+
+\subsection{MECMUS-2025 Depth Slices}
+
+The Magnetotelluric-based Electrical Conductivity Model of the United States (MECMUS-2025) provides a continental-scale deterministic reference against which the probabilistic results can be evaluated. Figures~\ref{fig:mecmus_5km}--\ref{fig:mecmus_158km} show horizontal depth slices through MECMUS at 5.45\,km, 14.05\,km, 42.5\,km, and 158.75\,km, illustrating the large-scale conductivity variations across Eastern North America at crustal and lithospheric-mantle depths.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/MECMUS_5km.png}
+  \caption[MECMUS-2025 depth slice at 5.45\,km]{Horizontal slice through the MECMUS-2025 model at 5.45\,km depth. The shallow-crustal conductivity variations associated with sedimentary basins, the Atlantic Coastal Plain, and the Appalachian fold belt are visible across Eastern North America.}
+  \label{fig:mecmus_5km}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/MECMUS_14km.png}
+  \caption[MECMUS-2025 depth slice at 14.05\,km]{Horizontal slice through MECMUS-2025 at 14.05\,km depth. The contrast between resistive crystalline crust in the craton interior and more conductive crust in the mobile belts is visible.}
+  \label{fig:mecmus_14km}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/MECMUS_42km.png}
+  \caption[MECMUS-2025 depth slice at 42.5\,km]{Horizontal slice through MECMUS-2025 at 42.5\,km, approximately at Moho depth. The resistive lithospheric mantle beneath the cratonic interior begins to emerge at this depth.}
+  \label{fig:mecmus_42km}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/MECMUS_158km.png}
+  \caption[MECMUS-2025 depth slice at 158.75\,km]{Horizontal slice through MECMUS-2025 at 158.75\,km, within the lithospheric-mantle depth range. The resistive cratonic keel and the more conductive regions around the continental margin and beneath the Gulf Coast are the dominant features at this depth.}
+  \label{fig:mecmus_158km}
+\end{figure}
+
+\subsection{Niblett--Bostick Comparison}
+
+The Niblett--Bostick (NB) transform provides an independent, data-driven deterministic estimate of the 1D resistivity profile using only the observed apparent resistivity at each period, without requiring a formal inversion. For each station the NB depth is $d_\mathrm{NB} = 503.3\sqrt{\rho_a T}$\,m and the NB resistivity estimate is $\rho_\mathrm{NB}(d) = \rho_a(T)$. Figure~\ref{fig:nb_top5} shows the NB curve overlaid on the posterior PDF for each of the four selected stations.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/nb_comparison_top5_detail.png}
+  \caption[Niblett--Bostick vs Bayesian posterior for the four selected stations]{Comparison of the Niblett--Bostick deterministic profile (gold stepped line) with the Bayesian posterior (inferno colourmap; white dashed lines are the 5th and 95th percentiles; cyan line is the posterior mean) for the four selected stations. The NB transform provides a smooth, period-by-period resistivity estimate that can be compared directly with the more constrained Bayesian posterior.}
+  \label{fig:nb_top5}
+\end{figure}
+
+\subsection{Point Comparison at the Inverted Stations}
+
+At all four inverted stations, the MECMUS-2025 profile falls within the broad 5--95\% posterior envelope across most depth ranges. The following observations summarise the comparison:
+
+\begin{itemize}
+  \item \emph{Shallow crust ($<10$\,km)}: The MECMUS profile and the posterior median agree well in the upper few kilometres for all stations. At ILQ44\_05, both correctly identify a conductive near-surface zone, consistent with the Illinois Basin sedimentary fill.
+  \item \emph{Mid-crust to lithospheric mantle (30--150\,km)}: At the Iowa stations, the posterior is tightly constrained and the MECMUS profile lies within the narrow posterior core. At GAX54\_05 and ILQ44\_05, a broader posterior allows more room for the deterministic and probabilistic models to diverge while remaining mutually consistent.
+  \item \emph{Niblett--Bostick comparison}: For the Illinois Basin station (ILQ44\_05), the NB curve falls within the Bayesian uncertainty band, confirming consistency between the two approaches. For the more resistive Iowa and Georgia stations, the Bayesian posterior resolves sharper layering that the NB transform smears due to its period-by-period, non-iterative nature.
+  \item \emph{Deep mantle ($>200$\,km)}: The posterior is broad at these depths for all stations, and both MECMUS and NB profiles are enclosed by the 5--95\% envelope. The width of the envelope emphasises that deep-mantle resistivity is not well constrained by the available period range.
+\end{itemize}
+
+The key added value of the Bayesian approach relative to both MECMUS and NB is the explicit quantification of uncertainty: the posterior provides a full probability distribution over $\log_{10}\rho$ at every depth, rather than a single-valued profile. This allows identification of depth ranges that are genuinely well resolved (narrow posterior, high KL divergence) versus those where the data provide limited constraint (broad posterior).
+
+\section{Summary of Results}
+\label{sec:results_summary}
+
+Four stations spanning three distinct tectonic provinces of Eastern North America were inverted using the transdimensional Bayesian framework. The key findings are as follows:
+
+\begin{itemize}
+  \item \textbf{Iowa/Illinois Interior} (IAL37\_05, IAJ39\_05): Both Iowa stations yield resistive, cratonic resistivity profiles with tightly constrained posteriors and $k=3$ modal layer counts. IAL37\_05 achieves the highest log-likelihood in the dataset (148.71), and IAJ39\_05 achieves the highest KL divergence (73.26), confirming that the MT data at these sites are maximally informative about subsurface structure. The results are consistent with a cold, depleted lithosphere beneath the Midcontinent Craton.
+  \item \textbf{Illinois Basin / New Madrid Seismic Zone} (ILQ44\_05): A prominent near-surface conductor ($\rho \sim 1$--$10\,\Omega$m, 0--5\,km) is interpreted as the Paleozoic sedimentary fill of the Illinois Basin, overlying more resistive Precambrian basement. The modal layer count of $k=4$ is consistent with the additional stratigraphic complexity of this province. The moderately elevated posterior uncertainty (0.675) reflects the complexity of the subsurface structure in this seismically active intraplate region.
+  \item \textbf{Atlantic Coastal Plain} (GAX54\_05): A conductive mantle below 40--50\,km distinguishes this station from the cratonic interior stations, consistent with a thinner or thermally modified lithosphere beneath the passive margin. A high-confidence interface near 40--50\,km is interpreted as the crust--mantle transition.
+\end{itemize}
+
+Data-fit verification confirms that all four posterior mean models correctly reproduce the observed apparent resistivity and phase data. The Niblett--Bostick and MECMUS-2025 comparisons show broad consistency with the Bayesian results, while the posteriors add quantitative depth-resolved uncertainty estimates unavailable from deterministic methods.

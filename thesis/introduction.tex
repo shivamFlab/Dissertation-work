@@ -1,0 +1,80 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+The electrical resistivity of rocks spans more than ten orders of magnitude in the Earth's crust and upper mantle, making it one of the most diagnostic physical properties available to geophysicists. In dry crystalline basement the bulk resistivity may exceed $10^4\,\Omega$m, while a few volume percent of interconnected saline fluid, silicate melt, or graphite film along grain boundaries can depress the same material to $10$--$100\,\Omega$m. This extreme sensitivity to petrological and thermal state is what makes electromagnetic (EM) sounding methods --- and in particular the magnetotelluric (MT) method --- exceptionally valuable for probing lithospheric architecture. Seismology images elastic structure with high spatial resolution; MT senses the geochemical and fluid environment of that structure. Used together, the two approaches yield a lithospheric picture that neither can provide alone.
+
+\section{Background and Motivation}
+
+The classical approach to MT inversion, established over half a century of development, casts the problem as deterministic optimisation: a misfit functional quantifying the distance between observed and predicted responses is minimised subject to a regularisation term that imposes smoothness or minimum structure on the model. Algorithms such as Occam's inversion \citep{constable1987} and its multi-dimensional successors deliver a single, uniquely regularised model that is reproducible and computationally tractable. However, this approach carries several well-known limitations.
+
+First, the output is a single point estimate in model space, with no direct indication of which features are robustly required by the data and which are artefacts of the regularisation. Second, the user must specify the number of layers or the cell discretisation in advance, imposing a parameterisation that may be inconsistent with the actual complexity of the subsurface. Third, deterministic schemes converge to a local minimum of a non-convex objective function and cannot, in general, characterise the multimodal structure of electromagnetic inverse problems.
+
+Probabilistic, sample-based approaches overcome these limitations by drawing samples from the posterior probability distribution over model space. The spread of the posterior provides a rigorous measure of uncertainty; features that appear in virtually every sample are data-driven and robust, while features that are absent from much of the ensemble are poorly constrained. The transdimensional variant, implemented through the Reversible-Jump Markov Chain Monte Carlo (RJMCMC) algorithm of \citet{green1995}, extends the standard Bayesian framework to the case where the dimensionality of the model --- in the 1D case, the number of layers --- is itself an unknown to be inferred from the data. The recovered model complexity is then governed implicitly by a parsimony balance between data fit and the number of parameters, rather than by an arbitrary user choice.
+
+Eastern North America (ENA) provides a compelling setting for deploying such a framework. The region encompasses an exceptional diversity of tectonic provinces: the Archean and Proterozoic terranes of the Superior and Grenville provinces of the Canadian Shield; the Appalachian orogen, produced by multiple episodes of continental collision and now deeply eroded; the Atlantic Coastal Plain and its thick sedimentary prism; the Mississippi Embayment; and the Gulf of Mexico passive margin. Each of these provinces is expected to carry a distinct lithospheric electrical signature. The EarthScope USArray and USMTArray programmes have deployed broadband MT instruments across the conterminous United States and adjacent Canada over the past two decades, producing one of the densest and most openly available MT datasets in the world. Despite this wealth of data, comprehensive probabilistic inversions for lithospheric resistivity in the region remain scarce. The deterministic Magnetotelluric-based Electrical Conductivity Model of the United States (MECMUS, \citealt{murphy2023}) provides the most complete regional reference, but it delivers a single model without explicit uncertainty quantification. The work presented in this dissertation seeks to fill that gap for a representative subset of ENA stations by applying a fully probabilistic, transdimensional Bayesian inversion.
+
+\section{Key Terminologies and Concepts}
+
+\subsection{Magnetotelluric Impedance}
+
+Magnetotellurics exploits naturally occurring time variations of the geomagnetic field. Electromagnetic energy from worldwide lightning activity (the ``Schumann resonance'' band, periods $\lesssim 1$\,s) and from magnetospheric current systems (periods $\gtrsim 1$\,s) drives plane waves that propagate downward into the conducting Earth \citep{cagniard1953,tikhonov1950}. The horizontal components of the electric field $\mathbf{E}$ and the magnetic field $\mathbf{H}$ measured at the surface are related in the frequency domain through the complex impedance tensor $\mathbf{Z}(\omega)$:
+\begin{equation}
+\begin{pmatrix} E_x(\omega) \\ E_y(\omega) \end{pmatrix}
+=
+\begin{pmatrix} Z_{xx} & Z_{xy} \\ Z_{yx} & Z_{yy} \end{pmatrix}
+\begin{pmatrix} H_x(\omega) \\ H_y(\omega) \end{pmatrix}.
+\label{eq:Z_tensor}
+\end{equation}
+For a one-dimensional Earth the diagonal elements vanish, $Z_{xx}=Z_{yy}=0$, and the off-diagonal elements satisfy $Z_{xy}=-Z_{yx}$. The apparent resistivity $\rho_a$ and the impedance phase $\phi$ are
+\begin{equation}
+\rho_a(\omega) = \frac{1}{\mu_0\omega}\,\lvert Z(\omega)\rvert^2,\qquad
+\phi(\omega) = \arg Z(\omega),
+\label{eq:appres}
+\end{equation}
+where $\mu_0$ is the magnetic permeability of free space. The electromagnetic skin depth $\delta = \sqrt{2/(\mu_0\omega\sigma)}$ increases as $\sqrt{T}$, so longer periods sense deeper structure.
+
+\subsection{Dimensionality and the Phase-Tensor Skew}
+
+Real media are rarely one-dimensional. A practical measure of dimensionality is the phase-tensor skew introduced by \citet{caldwell2004}. For a 1D Earth the phase tensor is symmetric and its skew angle $\beta$ vanishes; departures from 1D behaviour produce non-zero $|\beta|$. In this work, stations with $|\beta| < 0.10$ (10 milliradian skew threshold) at a majority of periods are classified as 1D-compatible and admitted to the inversion. This criterion is applied to the merged USArray and USMTArray catalogue; it produces 209 qualifying stations in Eastern North America.
+
+\subsection{The Determinant Impedance}
+
+For a station that satisfies the 1D criterion to a reasonable approximation, a single rotationally invariant impedance scalar is constructed as the determinant impedance,
+\begin{equation}
+Z_{\det}(\omega) = \sqrt{Z_{xx}Z_{yy} - Z_{xy}Z_{yx}},
+\label{eq:zdet}
+\end{equation}
+which reduces to the conventional 1D impedance when the medium is strictly layered and remains well-behaved under small 2D/3D perturbations \citep{chave2012}. The present implementation inverts the determinant impedance in its complex form (real and imaginary parts), which avoids the non-Gaussian error structure that would arise from transforming to apparent resistivity and phase under significant noise.
+
+\subsection{Bayesian Inference and Transdimensional Sampling}
+
+Bayesian inference treats the unknown model $\mathbf{m}$ as a random variable whose posterior distribution is updated from a prior $p(\mathbf{m})$ in light of the observed data $\mathbf{d}$ via Bayes' theorem:
+\begin{equation}
+p(\mathbf{m}\mid\mathbf{d}) \;=\; \frac{p(\mathbf{d}\mid\mathbf{m})\,p(\mathbf{m})}{p(\mathbf{d})}.
+\label{eq:bayes}
+\end{equation}
+The evidence $p(\mathbf{d})$ is a normalising constant that need not be evaluated for parameter estimation. In a transdimensional setting the model includes its own dimension $k$ (the number of layers), so the prior becomes hierarchical: $p(\mathbf{m}_k,k)=p(\mathbf{m}_k\mid k)\,p(k)$. The reversible-jump extension of \citet{green1995} provides a valid MCMC mechanism for sampling such spaces of variable dimension.
+
+\subsection{MECMUS Reference Model}
+
+The Magnetotelluric-based Electrical Conductivity Model of the United States (MECMUS, \citealt{murphy2023}) is a 3D deterministic inversion of the full USArray MT dataset, providing a continental-scale reference model. In this dissertation, the 1D resistivity profile extracted from MECMUS at the grid cell containing each inverted station is overlaid on the posterior PDF figures to facilitate comparison between the probabilistic and deterministic approaches.
+
+\section{Objectives of the Study}
+
+The specific objectives addressed in this dissertation are:
+
+\begin{enumerate}
+  \item To assemble and quality-control a subset of MT stations from the merged USArray and USMTArray catalogue in Eastern North America that are amenable to one-dimensional analysis, using the phase-tensor skew as a dimensionality indicator.
+  \item To apply an RJMCMC-based transdimensional Bayesian inversion code to the determinant impedance data extracted from the 1D-compatible stations, recovering fully probabilistic posterior resistivity profiles to depths of 350\,km.
+  \item To demonstrate, for two representative stations (CON27\_05 and GAX54\_05), the complete chain of processing from raw EMTF transfer-function download to publication-quality posterior figures, including convergence diagnostics, noise-hyperparameter stability, and depth-band resistivity cross-plots.
+  \item To compare the recovered posterior profiles against the MECMUS deterministic reference model, identifying depths at which the Bayesian approach places substantially broader uncertainty than is apparent from the single MECMUS profile.
+  \item To document a fully automated, reproducible MATLAB processing pipeline that can be extended to the full 209-station 1D-compatible working set in Eastern North America.
+\end{enumerate}
+
+\section{Scope of the Present Work}
+
+The work is restricted to one-dimensional analysis: each station is inverted independently under the assumption of lateral homogeneity over a horizontal scale comparable to the depth of investigation. Stations whose impedance tensors show strong 2D or 3D character are excluded by the dimensionality screening step. The 1D approximation is strongest for the deep (mantle) structure and becomes progressively less reliable at shallow depths where sedimentary heterogeneity, near-surface conductors, and local geology introduce lateral variations. The principal contribution of the thesis is methodological --- demonstrating that transdimensional Bayesian inversion can be deployed at scale on the USArray MT dataset --- and the geophysical interpretation of the two inverted stations is offered in support of that demonstration.
+
+\section{Organisation of the Thesis}
+
+The remainder of the dissertation is organised as follows. Chapter~\ref{chap:lit} reviews the physics of the magnetotelluric method, the development of MT inversion strategies from deterministic to probabilistic approaches, and the tectonic and geophysical context of Eastern North America relevant to the interpretation of resistivity profiles. Chapter~\ref{chap:method} describes the data sources, the dimensionality screening workflow, the per-station pre-processing, the mathematical formulation of the transdimensional inversion, the RJMCMC sampler, the parallel-tempering scheme, and the post-processing pipeline. Chapter~\ref{chap:results} presents the station-selection maps, convergence diagnostics, posterior profiles, and comparison with MECMUS for the two representative stations. Chapter~\ref{chap:conc} summarises the conclusions and outlines extensions to a multi-station synthesis and higher-dimensional inversion.

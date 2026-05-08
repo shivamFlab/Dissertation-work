@@ -1,0 +1,6 @@
+# Large inversion chain outputs — reproduce with MATLAB scripts
+output/inversions/
+output/results/
+
+# Misc
+temp.txt
