@@ -1,7 +1,56 @@
 \chapter{Results and Discussion}
 \label{chap:results}
 
-This chapter presents the results of the transdimensional Bayesian inversion applied to four representative stations from Eastern North America. The four stations were selected from a pool of 23 inverted stations based on a composite quality-ranking framework described in Section~\ref{sec:station_selection}. For each station the results are presented in the following order: (i) chain convergence diagnostics, (ii) the posterior resistivity--depth PDF on a linear depth axis, (iii) the same posterior on a logarithmic depth axis, and (iv) depth-band resistivity cross-plots. A data-fit verification and a comparison with the deterministic MECMUS-2025 reference model conclude the chapter.
+This chapter presents the results of the transdimensional Bayesian inversion applied to magnetotelluric data from Eastern North America. The chapter begins with a synthetic data validation test that confirms the correctness of the inversion framework before applying it to field data. Four representative field stations are then analysed; they were selected from a pool of 23 inverted stations based on a composite quality-ranking framework described in Section~\ref{sec:station_selection}. For each station the results are presented in the following order: (i) chain convergence diagnostics, (ii) the posterior resistivity--depth PDF on a linear depth axis, (iii) the same posterior on a logarithmic depth axis, and (iv) depth-band resistivity cross-plots. A data-fit verification and a comparison with the Niblett--Bostick deterministic transform conclude the chapter.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Synthetic Data Validation}
+\label{sec:synthetic_validation}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Motivation and Theoretical Basis}
+
+Before applying the transdimensional Bayesian inversion to field data, it is essential to validate the method on a synthetic dataset for which the true earth model is known exactly. This validation serves three purposes. First, it verifies that the reversible-jump Markov chain Monte Carlo (rj-MCMC) sampler, the 1D MT forward model, and the hierarchical noise treatment are all implemented correctly. Second, it demonstrates that the posterior distribution correctly recovers the known true model, establishing the credibility of all subsequent field results. Third, it provides a baseline assessment of the depth resolution that can be expected from the available period range.
+
+The synthetic dataset was generated using a three-layer earth model whose parameters are defined in the professor-supplied MATLAB script \texttt{create\_MT\_dataset.m}:
+\begin{itemize}
+  \item \emph{Layer 1 (0--50\,km)}: $\rho_1 = 100\,\Omega\cdot$m — resistive upper crust
+  \item \emph{Layer 2 (50--150\,km)}: $\rho_2 = 10{,}000\,\Omega\cdot$m — resistive lithospheric mantle
+  \item \emph{Layer 3 (150\,km+)}: $\rho_3 = 10\,\Omega\cdot$m — conductive asthenosphere
+\end{itemize}
+
+The 1D MT forward response was computed at 11 log-spaced periods from 1\,s to 10{,}000\,s using the recursive Wait--Price formula implemented in \texttt{MT1DFW.m}. Gaussian noise at a level of 3\% of $|Z|$ was added to the complex impedance at each period, matching the noise level applied to the real USArray field data. The noisy synthetic impedance was saved in the standard Z-format (\texttt{SYN\_3L\_05.dat}) and inverted with the same rj-MCMC algorithm used for all field stations, without any modification to the inversion parameters.
+
+\subsection{Inversion Results}
+
+Figure~\ref{fig:syn_conv} shows the chain convergence diagnostics for the synthetic station. All ten parallel chains converge to a stationary nRMS and log-likelihood within the burn-in window, confirming that the sampler explores the posterior efficiently for this dataset.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_convergence.jpg}
+  \caption[Chain convergence diagnostics for the synthetic station SYN\_3L\_05]{Chain convergence diagnostics for the synthetic station SYN\_3L\_05. Upper panel: nRMS per sample across all ten chains. Lower panel: log-likelihood traces. All chains stabilise before the burn-in cutoff, confirming convergence to a stationary posterior distribution.}
+  \label{fig:syn_conv}
+\end{figure}
+
+Figure~\ref{fig:syn_post} shows the posterior resistivity--depth PDF on a linear depth axis. The three-layer structure of the true model is clearly recovered: the posterior identifies a resistive upper layer, a highly resistive lithospheric layer, and a conductive deep zone. The interface probability density (centre panel) shows clear peaks near 50\,km and 150\,km, in excellent agreement with the true layer boundaries at those depths.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_posterior.jpg}
+  \caption[Posterior resistivity profile for the synthetic station (linear depth axis)]{Posterior result for the synthetic station SYN\_3L\_05 on a linear depth axis. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; red lines are the 5th and 95th posterior percentiles. \textit{Centre}: interface probability density, with peaks near the true layer boundaries at 50\,km and 150\,km. \textit{Right}: histogram of the number of subsurface layers $k$. The posterior correctly recovers all three layers of the known true model.}
+  \label{fig:syn_post}
+\end{figure}
+
+Figure~\ref{fig:syn_logpost} shows the same posterior on a logarithmic depth axis, emphasising the near-surface structure. The sharp transition between the upper crust and the highly resistive lithospheric mantle is well resolved at shallow depths.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_logposterior.jpg}
+  \caption[Posterior resistivity profile for the synthetic station (log depth axis)]{Log-depth view of the SYN\_3L\_05 posterior, highlighting the near-surface resistivity structure. The resistive upper-crustal layer and the abrupt increase in resistivity at 50\,km are clearly resolved.}
+  \label{fig:syn_logpost}
+\end{figure}
+
+The synthetic test confirms that the transdimensional Bayesian inversion correctly recovers a known earth model from noisy synthetic data. The interface locations at 50\,km and 150\,km are identified with high probability, and the resistivity contrasts between all three layers are resolved within the posterior uncertainty. All subsequent results for the field stations should therefore be interpreted with confidence in the validity of the inversion methodology.
 
 \section{Station Selection}
 \label{sec:station_selection}
@@ -302,44 +351,10 @@ The predicted responses match the observed apparent resistivity and phase curves
   \item The posterior mean model is a physically valid 1D representation of the observed MT response at each site.
 \end{enumerate}
 
-\section{Comparison with MECMUS-2025 and Niblett--Bostick Transform}
-\label{sec:mecmus_comparison}
+\section{Comparison with Niblett--Bostick Transform}
+\label{sec:nb_comparison}
 
-\subsection{MECMUS-2025 Depth Slices}
-
-The Magnetotelluric-based Electrical Conductivity Model of the United States (MECMUS-2025) provides a continental-scale deterministic reference against which the probabilistic results can be evaluated. Figures~\ref{fig:mecmus_5km}--\ref{fig:mecmus_158km} show horizontal depth slices through MECMUS at 5.45\,km, 14.05\,km, 42.5\,km, and 158.75\,km, illustrating the large-scale conductivity variations across Eastern North America at crustal and lithospheric-mantle depths.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.80\textwidth]{figures/MECMUS_5km.png}
-  \caption[MECMUS-2025 depth slice at 5.45\,km]{Horizontal slice through the MECMUS-2025 model at 5.45\,km depth. The shallow-crustal conductivity variations associated with sedimentary basins, the Atlantic Coastal Plain, and the Appalachian fold belt are visible across Eastern North America.}
-  \label{fig:mecmus_5km}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.80\textwidth]{figures/MECMUS_14km.png}
-  \caption[MECMUS-2025 depth slice at 14.05\,km]{Horizontal slice through MECMUS-2025 at 14.05\,km depth. The contrast between resistive crystalline crust in the craton interior and more conductive crust in the mobile belts is visible.}
-  \label{fig:mecmus_14km}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.80\textwidth]{figures/MECMUS_42km.png}
-  \caption[MECMUS-2025 depth slice at 42.5\,km]{Horizontal slice through MECMUS-2025 at 42.5\,km, approximately at Moho depth. The resistive lithospheric mantle beneath the cratonic interior begins to emerge at this depth.}
-  \label{fig:mecmus_42km}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.80\textwidth]{figures/MECMUS_158km.png}
-  \caption[MECMUS-2025 depth slice at 158.75\,km]{Horizontal slice through MECMUS-2025 at 158.75\,km, within the lithospheric-mantle depth range. The resistive cratonic keel and the more conductive regions around the continental margin and beneath the Gulf Coast are the dominant features at this depth.}
-  \label{fig:mecmus_158km}
-\end{figure}
-
-\subsection{Niblett--Bostick Comparison}
-
-The Niblett--Bostick (NB) transform provides an independent, data-driven deterministic estimate of the 1D resistivity profile using only the observed apparent resistivity at each period, without requiring a formal inversion. For each station the NB depth is $d_\mathrm{NB} = 503.3\sqrt{\rho_a T}$\,m and the NB resistivity estimate is $\rho_\mathrm{NB}(d) = \rho_a(T)$. Figure~\ref{fig:nb_top5} shows the NB curve overlaid on the posterior PDF for each of the four selected stations.
+The Niblett--Bostick (NB) transform provides an independent, data-driven deterministic estimate of the 1D resistivity profile using only the observed apparent resistivity at each period, without requiring a formal inversion. For each station the NB penetration depth is $d_\mathrm{NB} = 503.3\sqrt{\rho_a T}$\,m and the NB resistivity estimate at that depth is $\rho_\mathrm{NB}(d) = \rho_a(T)$. Because the NB transform requires no regularisation or parameterisation, it serves as a model-free reference that is entirely controlled by the data. Figure~\ref{fig:nb_top5} shows the NB curve overlaid on the Bayesian posterior PDF for each of the four selected stations.
 
 \begin{figure}[H]
   \centering
@@ -348,23 +363,21 @@ The Niblett--Bostick (NB) transform provides an independent, data-driven determi
   \label{fig:nb_top5}
 \end{figure}
 
-\subsection{Point Comparison at the Inverted Stations}
-
-At all four inverted stations, the MECMUS-2025 profile falls within the broad 5--95\% posterior envelope across most depth ranges. The following observations summarise the comparison:
+The following observations summarise the NB comparison at each station:
 
 \begin{itemize}
-  \item \emph{Shallow crust ($<10$\,km)}: The MECMUS profile and the posterior median agree well in the upper few kilometres for all stations. At ILQ44\_05, both correctly identify a conductive near-surface zone, consistent with the Illinois Basin sedimentary fill.
-  \item \emph{Mid-crust to lithospheric mantle (30--150\,km)}: At the Iowa stations, the posterior is tightly constrained and the MECMUS profile lies within the narrow posterior core. At GAX54\_05 and ILQ44\_05, a broader posterior allows more room for the deterministic and probabilistic models to diverge while remaining mutually consistent.
-  \item \emph{Niblett--Bostick comparison}: For the Illinois Basin station (ILQ44\_05), the NB curve falls within the Bayesian uncertainty band, confirming consistency between the two approaches. For the more resistive Iowa and Georgia stations, the Bayesian posterior resolves sharper layering that the NB transform smears due to its period-by-period, non-iterative nature.
-  \item \emph{Deep mantle ($>200$\,km)}: The posterior is broad at these depths for all stations, and both MECMUS and NB profiles are enclosed by the 5--95\% envelope. The width of the envelope emphasises that deep-mantle resistivity is not well constrained by the available period range.
+  \item \emph{Iowa stations (IAL37\_05, IAJ39\_05)}: The NB curve lies within the Bayesian posterior envelope throughout the crustal and lithospheric depth range. The Bayesian posterior resolves sharper resistivity contrasts than the NB transform, which smears the layering due to its period-by-period, non-iterative nature. The resistive craton keel recovered by the Bayesian inversion is reflected in the NB curve as a broad resistive zone, but without the well-defined upper and lower boundaries that the posterior identifies.
+  \item \emph{Illinois Basin station (ILQ44\_05)}: The NB curve falls within the Bayesian uncertainty band at most depths, confirming broad consistency between the two approaches. The conductive near-surface zone associated with the Paleozoic sedimentary fill is captured by both methods, though the Bayesian posterior provides tighter depth constraints on the sediment--basement interface.
+  \item \emph{Atlantic Passive Margin (GAX54\_05)}: The NB curve broadly tracks the Bayesian posterior mean through the crustal and upper-mantle depth range. The more conductive lithospheric mantle at this station, relative to the Iowa stations, is reflected in both the NB estimate and the Bayesian posterior.
+  \item \emph{Deep mantle ($>200$\,km)}: At all stations the posterior is broad at asthenospheric depths, and the NB profile is enclosed by the 5--95\% envelope. The width of the posterior at these depths indicates that the available period range does not provide strong constraint below $\sim$200\,km.
 \end{itemize}
 
-The key added value of the Bayesian approach relative to both MECMUS and NB is the explicit quantification of uncertainty: the posterior provides a full probability distribution over $\log_{10}\rho$ at every depth, rather than a single-valued profile. This allows identification of depth ranges that are genuinely well resolved (narrow posterior, high KL divergence) versus those where the data provide limited constraint (broad posterior).
+The key added value of the Bayesian approach relative to the NB transform is the explicit quantification of uncertainty: the posterior provides a full probability distribution over $\log_{10}\rho$ at every depth, rather than a single-valued profile. This allows identification of depth ranges that are genuinely well resolved (narrow posterior, high KL divergence) versus those where the data provide limited constraint (broad posterior). The NB comparison confirms that the Bayesian results are data-consistent and free from inversion artefacts at depths where the NB transform is reliable.
 
 \section{Summary of Results}
 \label{sec:results_summary}
 
-Four stations spanning three distinct tectonic provinces of Eastern North America were inverted using the transdimensional Bayesian framework. The key findings are as follows:
+A synthetic data validation test first confirmed that the transdimensional Bayesian inversion correctly recovers a known three-layer earth model, with interface probability density peaks at the true layer boundaries of 50\,km and 150\,km. Four field stations spanning three distinct tectonic provinces of Eastern North America were then inverted. The key findings are as follows:
 
 \begin{itemize}
   \item \textbf{Iowa/Illinois Interior} (IAL37\_05, IAJ39\_05): Both Iowa stations yield resistive, cratonic resistivity profiles with tightly constrained posteriors and $k=3$ modal layer counts. IAL37\_05 achieves the highest log-likelihood in the dataset (148.71), and IAJ39\_05 achieves the highest KL divergence (73.26), confirming that the MT data at these sites are maximally informative about subsurface structure. The results are consistent with a cold, depleted lithosphere beneath the Midcontinent Craton.
@@ -372,4 +385,4 @@ Four stations spanning three distinct tectonic provinces of Eastern North Americ
   \item \textbf{Atlantic Coastal Plain} (GAX54\_05): A conductive mantle below 40--50\,km distinguishes this station from the cratonic interior stations, consistent with a thinner or thermally modified lithosphere beneath the passive margin. A high-confidence interface near 40--50\,km is interpreted as the crust--mantle transition.
 \end{itemize}
 
-Data-fit verification confirms that all four posterior mean models correctly reproduce the observed apparent resistivity and phase data. The Niblett--Bostick and MECMUS-2025 comparisons show broad consistency with the Bayesian results, while the posteriors add quantitative depth-resolved uncertainty estimates unavailable from deterministic methods.
+Data-fit verification confirms that all four posterior mean models correctly reproduce the observed apparent resistivity and phase data. The Niblett--Bostick comparison shows broad consistency with the Bayesian results, while the posteriors add quantitative depth-resolved uncertainty estimates unavailable from the deterministic transform.
