@@ -22,69 +22,27 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import warnings
 warnings.filterwarnings('ignore')
+from station_config import (SELECTED_STATIONS, ALL_STATIONS,
+                             get_selected_dict, get_label_offset,
+                             get_geo_features)
 
 BASE = "/Users/shivamkanchole/Desktop/Dissertation_work/new_code_setup/dissertation_code"
 RES  = os.path.join(BASE, "output", "results")
 OUT  = os.path.join(BASE, "output")
 
-# ── station data ──────────────────────────────────────────────────────────────
-ALL_STATIONS = {
-    'CON27_05': (40.98, -102.55), 'GAX54_05': (33.79, -82.61),
-    'IAJ39_05': (43.33, -91.65),  'IAL37_05': (42.01, -93.88),
-    'IAN36_05': (40.79, -95.13),  'ILN43_05': (40.61, -89.02),
-    'ILQ44_05': (38.71, -88.76),  'INQ46_05': (38.57, -87.05),
-    'KSP29_05': (39.70, -101.04), 'KSS31_05': (37.79, -99.77),
-    'MNE34_05': (46.66, -95.14),  'MOO38_05': (40.19, -93.48),
-    'NDB26_05': (48.60, -102.27), 'NDF28_05': (46.04, -100.75),
-    'NEO34_05': (40.24, -96.89),  'OKT29_05': (36.98, -101.46),
-    'OKU32_05': (36.53, -99.13),  'SDG31_05': (45.37, -98.23),
-    'TXA38_05': (32.59, -95.36),  'TXB30_05': (32.17, -101.24),
-    'TXG39_05': (29.17, -95.32),  'TXY33_05': (33.75, -98.95),
-    'TXZ34_05': (33.24, -98.13),
-}
+# ── Build SELECTED dict and NRMS from results (dynamic) ──────────────────────
+SELECTED = get_selected_dict()
 
-NRMS_BAY = {
-    'CON27_05':2.603,'GAX54_05':0.981,'IAJ39_05':0.618,'IAL37_05':1.234,
-    'IAN36_05':0.324,'ILN43_05':0.483,'ILQ44_05':0.273,'INQ46_05':1.386,
-    'KSP29_05':3.731,'KSS31_05':4.867,'MNE34_05':2.264,'MOO38_05':1.844,
-    'NDB26_05':3.054,'NDF28_05':2.614,'NEO34_05':3.093,'OKT29_05':0.790,
-    'OKU32_05':4.284,'SDG31_05':2.846,'TXA38_05':2.463,'TXB30_05':1.977,
-    'TXG39_05':2.591,'TXY33_05':2.674,'TXZ34_05':2.458,
-}
+def _load_nrms(sta):
+    import h5py
+    path = os.path.join(RES, sta, "MT_TD_Chain_Processed.mat")
+    try:
+        with h5py.File(path, 'r') as f:
+            return float(np.mean(f['nrms_all'][:].flatten()))
+    except Exception:
+        return float('nan')
 
-# ── 5 selected stations ───────────────────────────────────────────────────────
-SELECTED = {
-    'IAL37_05': {
-        'rank': 1,
-        'province': 'Iowa Horst / MCR axis',
-        'geo_story': 'Midcontinent Rift axis\n(1.1 Ga basalts, thick lithosphere)',
-        'color': '#e31a1c',
-    },
-    'IAJ39_05': {
-        'rank': 2,
-        'province': 'MCR eastern flank\n(Iowa–Minnesota border)',
-        'geo_story': 'MCR flank — lateral rift\ngeometry & lithosphere thinning',
-        'color': '#ff7f00',
-    },
-    'ILQ44_05': {
-        'rank': 3,
-        'province': 'S. Illinois Basin /\nNew Madrid Seismic Zone',
-        'geo_story': 'Thick Paleozoic basin +\nReelfoot Rift (Cambrian) conductor',
-        'color': '#33a02c',
-    },
-    'GAX54_05': {
-        'rank': 4,
-        'province': 'Piedmont / Appalachian\nterrane (Georgia)',
-        'geo_story': 'Laurentian–Gondwanan\nsuture; Appalachian orogen',
-        'color': '#1f78b4',
-    },
-    'MNE34_05': {
-        'rank': 5,
-        'province': 'Superior Craton margin\n(NW Minnesota)',
-        'geo_story': 'Archean lithosphere —\nthick, cold, resistive keel',
-        'color': '#6a3d9a',
-    },
-}
+NRMS_BAY = {sta: _load_nrms(sta) for sta in ALL_STATIONS}
 
 # ── Figure 1: station location map ────────────────────────────────────────────
 proj = ccrs.LambertConformal(central_longitude=-95, central_latitude=40)
@@ -152,10 +110,7 @@ for sta, info in SELECTED.items():
             zorder=6, mew=0.8, mec='white')
 
     # Offset label to avoid overlap
-    offsets = {'IAL37_05':(1.5, 0.8), 'IAJ39_05':(-3.5, 1.2),
-               'ILQ44_05':(1.5,-1.5), 'GAX54_05':(1.8, 0.8),
-               'MNE34_05':(-3.5, 0.5)}
-    dx, dy = offsets.get(sta, (1.5, 0.8))
+    dx, dy = get_label_offset(sta)
 
     short = sta.replace('_05','')
     ax.annotate(f'({rank}) {short}\nNRMS={nrms:.2f}',
@@ -181,7 +136,7 @@ ax.legend(handles=legend_handles, loc='lower left', fontsize=7.5,
 
 ax.set_title(
     'Station Selection for Thesis — Eastern/Central North America\n'
-    '23 total stations  |  ★ = Top-5 selected (data quality + geological diversity)',
+    '23 total stations  |  ★ = Top-4 selected (data quality + geological diversity)',
     fontsize=12, fontweight='bold', pad=10)
 
 out1 = os.path.join(OUT, "station_selection_map.png")
@@ -205,41 +160,8 @@ def load_bayesian(sta):
 DEPTH_MAX   = 300
 RHO_MIN, RHO_MAX = -0.5, 3.2
 
-fig2, axes = plt.subplots(1, 5, figsize=(20, 11),
+fig2, axes = plt.subplots(1, 4, figsize=(18, 11),
                           gridspec_kw=dict(wspace=0.32))
-
-geo_features = {
-    'IAL37_05': [
-        (0,  10, '#f4d9a0', 'Phanerozoic\nsediments'),
-        (10, 45, '#e8c49a', 'Proterozoic crust\n(MCR basalts)'),
-        (45,120, '#d4b8b0', 'Resistive\nlithosphere'),
-        (120,280,'#b0c8e8', 'Asthenosphere\n(LAB zone)'),
-    ],
-    'IAJ39_05': [
-        (0,  8,  '#f4d9a0', 'Sediments'),
-        (8,  50, '#e8c49a', 'MCR flank\ncrust'),
-        (50,130, '#d4b8b0', 'Resistive\nlithosphere'),
-        (130,280,'#b0c8e8', 'Asthenosphere'),
-    ],
-    'ILQ44_05': [
-        (0,  5,  '#a8d8a8', 'Illinois Basin\nsediments (~4 km)'),
-        (5,  40, '#e8c49a', 'Crystalline\nbasement'),
-        (40,100, '#d4b8b0', 'Resistive\nlithosphere'),
-        (100,280,'#b0c8e8', 'Asthenosphere'),
-    ],
-    'GAX54_05': [
-        (0,  5,  '#f4d9a0', 'Atlantic Coastal\nPlain / Piedmont'),
-        (5,  40, '#e8c49a', 'Appalachian\ncrustal terranes'),
-        (40,120, '#d4b8b0', 'Lithosphere\n(modified)'),
-        (120,280,'#b0c8e8', 'Asthenosphere'),
-    ],
-    'MNE34_05': [
-        (0,   5, '#f4d9a0', 'Thin Paleozoic\ncover'),
-        (5,  45, '#f0e0c0', 'Archean / Penokean\ncrust'),
-        (45,220, '#c8b8b8', 'Thick Archean\nlithospheric keel'),
-        (220,280,'#b0c8e8', 'Asthenosphere'),
-    ],
-}
 
 for col_idx, (sta, info) in enumerate(SELECTED.items()):
     ax   = axes[col_idx]
@@ -249,7 +171,7 @@ for col_idx, (sta, info) in enumerate(SELECTED.items()):
     bay = load_bayesian(sta)
 
     # Pale geological layer shading (background)
-    feats = geo_features.get(sta, [])
+    feats = get_geo_features(sta)
     for (z0, z1, fc, lbl) in feats:
         ax.axhspan(z0, z1, color=fc, alpha=0.35, zorder=0)
         ax.text(RHO_MAX - 0.05, (z0 + z1) / 2, lbl, fontsize=5.5,
@@ -297,7 +219,7 @@ fig2.legend(handles=handles_leg, loc='lower center', ncol=5,
             fontsize=7.5, framealpha=0.92, bbox_to_anchor=(0.5, -0.04))
 
 fig2.suptitle(
-    'Top-5 Selected Stations — Bayesian 1-D Posterior Resistivity Profiles\n'
+    'Top-4 Selected Stations — Bayesian 1-D Posterior Resistivity Profiles\n'
     'Shaded layers = inferred geological units  |  '
     'Coloured band = 90% posterior CI  |  Bold line = posterior mean',
     fontsize=11, fontweight='bold', y=1.01)

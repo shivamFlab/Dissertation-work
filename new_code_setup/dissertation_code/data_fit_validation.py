@@ -15,22 +15,23 @@ Outputs
   output/data_fit_top5_detail.png    — 2×5 grid, appres + phase, top-5 stations
 """
 
-import os, h5py, scipy.io, numpy as np
+import os, h5py, numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
+from station_config import SELECTED_STATIONS
 
 # ── paths ─────────────────────────────────────────────────────────────────────
 BASE = "/Users/shivamkanchole/Desktop/Dissertation_work/new_code_setup/dissertation_code"
 OBS  = os.path.join(BASE, "data", "observed_data")
 RES  = os.path.join(BASE, "output", "results")
-M1D  = os.path.join(BASE, "data", "model_1D")
 OUT  = os.path.join(BASE, "output")
 
-TOP5     = ['IAL37_05', 'IAJ39_05', 'CON27_05', 'OKU32_05', 'GAX54_05']
-STATIONS = sorted([d for d in os.listdir(RES) if os.path.isdir(os.path.join(RES, d))])
+TOP4     = SELECTED_STATIONS
+STATIONS = sorted([d for d in os.listdir(RES)
+                   if os.path.isdir(os.path.join(RES, d)) and not d.startswith('SYN')])
 MU0      = 4 * np.pi * 1e-7
 
 # ── 1D MT forward model (exact match to MATLAB MT1DFW.m) ─────────────────────
@@ -89,16 +90,6 @@ def load_bayesian_fwd(sta):
     h   = np.full(len(pmean) - 1, 1000.0) # 349 layers of 1 km each (m)
     return rho, h
 
-def load_mecmus_fwd(sta):
-    """Load MECMUS-2025 model → linear rho, thicknesses in m."""
-    path = os.path.join(M1D, f"{sta}_model_1D.mat")
-    d    = scipy.io.loadmat(path)
-    m    = d['model_1D'][0, 0]
-    z    = m['z'].flatten()            # km
-    rho  = m['rho'].flatten()          # log10(Ω·m)
-    h    = np.diff(z) * 1000.0        # m
-    return 10.0 ** rho, h
-
 def compute_nrms(Z_obs_re, Z_obs_im, err_Z, Z_pred):
     """Normalised RMS misfit on complex impedance."""
     diff_re = Z_pred.real - Z_obs_re
@@ -114,24 +105,17 @@ for sta in STATIONS:
         rho_bay, h_bay = load_bayesian_fwd(sta)
         Z_bay, ra_bay, ph_bay = mt1dfw(rho_bay, h_bay, T)
 
-        rho_mec, h_mec = load_mecmus_fwd(sta)
-        Z_mec, ra_mec, ph_mec = mt1dfw(rho_mec, h_mec, T)
-
-        # Observed complex Z for NRMS
         data   = np.loadtxt(os.path.join(OBS, f"{sta}.dat"))
-        Z_obs  = data[:, 1] + 1j * data[:, 2]
         err_Z  = data[:, 3]
         nrms_bay = compute_nrms(data[:,1], data[:,2], err_Z, Z_bay)
-        nrms_mec = compute_nrms(data[:,1], data[:,2], err_Z, Z_mec)
 
         results[sta] = dict(
             T=T, rho_a_obs=rho_a_obs, phi_obs=phi_obs,
             rho_a_err=rho_a_err, phi_err=phi_err,
             ra_bay=ra_bay, ph_bay=ph_bay,
-            ra_mec=ra_mec, ph_mec=ph_mec,
-            nrms_bay=nrms_bay, nrms_mec=nrms_mec,
+            nrms_bay=nrms_bay,
         )
-        print(f"  {sta:12s}  Bay NRMS={nrms_bay:.3f}   MEC NRMS={nrms_mec:.3f}")
+        print(f"  {sta:12s}  Bay NRMS={nrms_bay:.3f}")
     except Exception as e:
         print(f"  ERROR {sta}: {e}")
 
@@ -143,7 +127,7 @@ fig1, axes1 = plt.subplots(NROWS, NCOLS, figsize=(18, 18),
 for idx, sta in enumerate(STATIONS):
     ax  = axes1.flat[idx]
     res = results.get(sta)
-    is_top5 = sta in TOP5
+    is_top4 = sta in TOP4
 
     if res is None:
         ax.text(0.5, 0.5, 'No data', transform=ax.transAxes,
@@ -156,7 +140,6 @@ for idx, sta in enumerate(STATIONS):
                     fmt='ko', ms=3, elinewidth=0.8, capsize=2,
                     label='Observed', zorder=5)
         ax.plot(T, np.log10(res['ra_bay']), 'b-', lw=1.5, label='Bayesian mean')
-        ax.plot(T, np.log10(res['ra_mec']), 'r--', lw=1.3, label='MECMUS-2025')
 
         ax.set_xscale('log')
         ax.set_xlabel('Period (s)', fontsize=6)
@@ -165,16 +148,16 @@ for idx, sta in enumerate(STATIONS):
 
         # Annotate NRMS
         ax.text(0.03, 0.97,
-                f"Bay: {res['nrms_bay']:.2f}\nMEC: {res['nrms_mec']:.2f}",
+                f"Bay: {res['nrms_bay']:.2f}",
                 transform=ax.transAxes, fontsize=5.5, va='top',
                 color='navy', bbox=dict(fc='white', alpha=0.7, pad=1.5,
                                         edgecolor='none'))
 
-    title_col = '#CC0000' if is_top5 else '#222222'
+        title_col = '#CC0000' if is_top4 else '#222222'
     ax.set_title(sta.replace('_05', ''), fontsize=7.5,
-                 fontweight='bold' if is_top5 else 'normal',
+                 fontweight='bold' if is_top4 else 'normal',
                  color=title_col, pad=2)
-    if is_top5:
+    if is_top4:
         for sp in ax.spines.values():
             sp.set_edgecolor('#CC0000')
             sp.set_linewidth(1.8)
@@ -187,9 +170,8 @@ for idx in range(len(STATIONS), NROWS * NCOLS):
     axes1.flat[idx].set_visible(False)
 
 fig1.suptitle(
-    'Data-Fit Validation: Observed MT Apparent Resistivity vs Forward Predictions\n'
-    'All 23 stations  |  NRMS annotations: Bay = Bayesian, MEC = MECMUS-2025  '
-    '|  Red-bordered = Top-5',
+    'Data-Fit Validation: Observed MT Apparent Resistivity vs Bayesian Forward Predictions\n'
+    'All 23 stations  |  Bay = Bayesian NRMS  |  Red-bordered = Top-4 selected stations',
     fontsize=11, fontweight='bold', y=0.998)
 
 out1 = os.path.join(OUT, "data_fit_all_stations.png")
@@ -197,11 +179,11 @@ fig1.savefig(out1, dpi=180, bbox_inches='tight')
 plt.close(fig1)
 print(f"\nSaved → {out1}")
 
-# ── Figure 2: top-5 detail — appres (row 1) + phase (row 2) ──────────────────
-fig2, axes2 = plt.subplots(2, 5, figsize=(20, 10),
+# ── Figure 2: top-4 detail — appres (row 1) + phase (row 2) ──────────────────
+fig2, axes2 = plt.subplots(2, 4, figsize=(18, 10),
                             gridspec_kw=dict(hspace=0.38, wspace=0.35))
 
-for col, sta in enumerate(TOP5):
+for col, sta in enumerate(TOP4):
     res = results.get(sta)
     if res is None:
         continue
@@ -214,12 +196,11 @@ for col, sta in enumerate(TOP5):
                 fmt='ko', ms=4, elinewidth=1.0, capsize=3,
                 label='Observed', zorder=5)
     ax.plot(T, np.log10(res['ra_bay']), 'b-',  lw=2.0, label='Bayesian mean')
-    ax.plot(T, np.log10(res['ra_mec']), 'r--', lw=1.8, label='MECMUS-2025')
     ax.set_xscale('log')
     ax.set_ylabel('log₁₀ρa (Ω·m)', fontsize=10)
     ax.tick_params(labelsize=8)
     ax.set_title(f"{sta.replace('_05','')}\n"
-                 f"Bay NRMS={res['nrms_bay']:.3f}  |  MEC NRMS={res['nrms_mec']:.3f}",
+                 f"Bay NRMS={res['nrms_bay']:.3f}",
                  fontsize=10, fontweight='bold', color='#CC0000')
     ax.set_xlabel('')
 
@@ -228,7 +209,6 @@ for col, sta in enumerate(TOP5):
     ax2.errorbar(T, res['phi_obs'], yerr=res['phi_err'],
                  fmt='ko', ms=4, elinewidth=1.0, capsize=3, zorder=5)
     ax2.plot(T, res['ph_bay'], 'b-',  lw=2.0)
-    ax2.plot(T, res['ph_mec'], 'r--', lw=1.8)
     ax2.axhline(45, color='grey', lw=0.8, linestyle=':')
     ax2.set_xscale('log')
     ax2.set_xlabel('Period (s)', fontsize=10)
@@ -241,16 +221,13 @@ handles_leg = [
     plt.Line2D([0],[0], color='black', marker='o', ms=5, linestyle='none',
                label='Observed'),
     plt.Line2D([0],[0], color='blue',  lw=2.0, label='Bayesian posterior mean'),
-    plt.Line2D([0],[0], color='red',   lw=1.8, linestyle='--',
-               label='MECMUS-2025 deterministic'),
 ]
-fig2.legend(handles=handles_leg, loc='upper center', ncol=3, fontsize=10,
+fig2.legend(handles=handles_leg, loc='upper center', ncol=2, fontsize=10,
             framealpha=0.92, bbox_to_anchor=(0.5, 1.02))
 
 fig2.suptitle(
-    'Top-5 Stations — Data Fit: Observed MT Data vs Forward Predictions\n'
-    'Lower NRMS = better fit.  Bayesian NRMS < MECMUS NRMS validates the '
-    'Bayesian model as the superior local 1-D representation.',
+    'Top-4 Selected Stations — Data Fit: Observed MT Data vs Bayesian Forward Predictions\n'
+    'Lower NRMS = better fit.  Blue curve = Bayesian posterior mean model.',
     fontsize=11, fontweight='bold', y=1.06)
 
 out2 = os.path.join(OUT, "data_fit_top5_detail.png")

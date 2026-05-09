@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import warnings
 warnings.filterwarnings('ignore')
+from station_config import SELECTED_STATIONS
 
 MU0  = 4 * np.pi * 1e-7
 BASE = "/Users/shivamkanchole/Desktop/Dissertation_work/new_code_setup/dissertation_code"
@@ -26,7 +27,7 @@ OBS  = os.path.join(BASE, "data", "observed_data")
 RES  = os.path.join(BASE, "output", "results")
 OUT  = os.path.join(BASE, "output")
 
-TOP5 = ['IAL37_05', 'IAJ39_05', 'CON27_05', 'OKU32_05', 'GAX54_05']
+TOP4 = SELECTED_STATIONS
 
 # ── 1D MT forward model ────────────────────────────────────────────────────────
 def mt_forward_1d(rho_layers, thk_m, periods):
@@ -91,14 +92,14 @@ def load_bayesian_mean(sta):
 # Layout per station: [posterior PDF | rho_a fit | phase fit]
 # 5 stations × 3 panels
 
-fig = plt.figure(figsize=(22, 18))
-outer = gridspec.GridSpec(5, 3, figure=fig, hspace=0.55, wspace=0.40,
+fig = plt.figure(figsize=(22, 15))
+outer = gridspec.GridSpec(4, 3, figure=fig, hspace=0.55, wspace=0.40,
                           left=0.06, right=0.97, top=0.93, bottom=0.05)
 
-rank_labels = ['1st', '2nd', '3rd', '4th', '5th']
+rank_labels = ['1st', '2nd', '3rd', '4th']
 DEPTH_MAX = 350
 
-for row, (sta, rank) in enumerate(zip(TOP5, rank_labels)):
+for row, (sta, rank) in enumerate(zip(TOP4, rank_labels)):
     T_obs, rho_obs, phi_obs, rho_err = load_observed(sta)
     z_km, rho_mean, thk_m, p5, p95   = load_bayesian_mean(sta)
 
@@ -173,7 +174,7 @@ for row, (sta, rank) in enumerate(zip(TOP5, rank_labels)):
              ha='right', va='bottom', fontsize=8,
              bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', alpha=0.8))
 
-fig.suptitle('Data-Fit Verification — Top-5 Stations\n'
+fig.suptitle('Data-Fit Verification — Top-4 Selected Stations\n'
              'Posterior mean model forward response vs observed MT data\n'
              'If predicted (blue/orange) matches observed (black dots) → results are correct',
              fontsize=12, fontweight='bold')

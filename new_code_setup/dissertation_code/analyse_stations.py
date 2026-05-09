@@ -14,12 +14,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import FancyArrowPatch
+from station_config import SELECTED_STATIONS
 
 RESULTS_DIR = "/Users/shivamkanchole/Desktop/Dissertation_work/new_code_setup/dissertation_code/output/results"
 OUTPUT_DIR  = "/Users/shivamkanchole/Desktop/Dissertation_work/new_code_setup/dissertation_code/output"
 
 stations = sorted([d for d in os.listdir(RESULTS_DIR)
-                   if os.path.isdir(os.path.join(RESULTS_DIR, d))])
+                   if os.path.isdir(os.path.join(RESULTS_DIR, d))
+                   and not d.startswith('SYN')])
 print(f"Found {len(stations)} stations: {stations}\n")
 
 records = []
@@ -93,17 +95,17 @@ print("\n--- All stations ranked ---")
 print(df[['station','mean_nrms','mean_like','mean_KLd','mean_uncert',
           'n_eff','composite','overall_rank']].to_string(index=False))
 
-top5 = df.head(5).copy()
-print("\n=== TOP 5 SELECTED STATIONS ===")
-print(top5[['station','mean_nrms','mean_like','mean_KLd','mean_uncert','n_eff']].to_string(index=False))
+top4 = df[df['station'].isin(SELECTED_STATIONS)].copy()
+print("\n=== TOP 4 SELECTED STATIONS ===")
+print(top4[['station','mean_nrms','mean_like','mean_KLd','mean_uncert','n_eff']].to_string(index=False))
 
 # ---- Justification figure ---------------------------------------------------
 fig = plt.figure(figsize=(18, 14))
 gs  = gridspec.GridSpec(3, 2, hspace=0.50, wspace=0.35)
 
-top5_names = top5['station'].tolist()
+top4_names = SELECTED_STATIONS
 colors_all = ['#b0b0b0'] * len(df)
-for _, row in top5.iterrows():
+for _, row in top4.iterrows():
     colors_all[row['overall_rank'] - 1] = '#E63946'
 
 ax_meta = [
@@ -117,7 +119,7 @@ ax_meta = [
 for metric, ylabel, ascending, gsloc in ax_meta:
     ax = fig.add_subplot(gsloc)
     df_sorted = df.sort_values(metric, ascending=ascending).reset_index(drop=True)
-    cols = ['#E63946' if s in top5_names else '#b0b0b0'
+    cols = ['#E63946' if s in top4_names else '#b0b0b0'
             for s in df_sorted['station']]
     ax.bar(range(len(df_sorted)), df_sorted[metric], color=cols, edgecolor='white', linewidth=0.5)
     ax.set_xticks(range(len(df_sorted)))
@@ -130,7 +132,7 @@ for metric, ylabel, ascending, gsloc in ax_meta:
         ax.legend(fontsize=8)
     # mark top5 explicitly
     for i, row in df_sorted.iterrows():
-        if row['station'] in top5_names:
+        if row['station'] in top4_names:
             ax.annotate('★', xy=(i, row[metric]),
                         xytext=(0, 4), textcoords='offset points',
                         ha='center', va='bottom', fontsize=9, color='#E63946')
@@ -138,7 +140,7 @@ for metric, ylabel, ascending, gsloc in ax_meta:
 # Composite score panel
 ax_comp = fig.add_subplot(gs[2, 1])
 df_comp = df.sort_values('composite').reset_index(drop=True)
-cols_comp = ['#E63946' if s in top5_names else '#b0b0b0' for s in df_comp['station']]
+cols_comp = ['#E63946' if s in top4_names else '#b0b0b0' for s in df_comp['station']]
 ax_comp.bar(range(len(df_comp)), df_comp['composite'], color=cols_comp, edgecolor='white', linewidth=0.5)
 ax_comp.set_xticks(range(len(df_comp)))
 ax_comp.set_xticklabels(df_comp['station'], rotation=90, fontsize=7)
@@ -146,15 +148,15 @@ ax_comp.set_ylabel('Composite Score (↓ better)', fontsize=9)
 ax_comp.set_title('Composite Quality Score\n(weighted rank across all metrics)', fontsize=10, fontweight='bold')
 ax_comp.tick_params(axis='y', labelsize=8)
 for i, row in df_comp.iterrows():
-    if row['station'] in top5_names:
+    if row['station'] in top4_names:
         ax_comp.annotate('★', xy=(i, row['composite']),
                          xytext=(0, 4), textcoords='offset points',
                          ha='center', va='bottom', fontsize=9, color='#E63946')
 
 fig.suptitle('Station Quality Assessment — Bayesian 1D MT Inversion\n'
-             'Red bars (★) = Selected Top-5 Stations', fontsize=13, fontweight='bold', y=0.99)
+             'Red bars (★) = Selected Top-4 Stations', fontsize=13, fontweight='bold', y=0.99)
 
-legend_elems = [plt.Rectangle((0,0),1,1, facecolor='#E63946', label='Top-5 selected'),
+legend_elems = [plt.Rectangle((0,0),1,1, facecolor='#E63946', label='Top-4 selected'),
                 plt.Rectangle((0,0),1,1, facecolor='#b0b0b0', label='Other stations')]
 fig.legend(handles=legend_elems, loc='upper right', fontsize=9, framealpha=0.9)
 
@@ -169,9 +171,9 @@ print(f"Ranking CSV → {csv_path}")
 
 # ---- Return top-5 info for progress log ------------------------------------
 print("\n" + "="*60)
-print("TOP 5 STATIONS FOR THESIS")
+print("TOP 4 STATIONS FOR THESIS")
 print("="*60)
-for i, (_, row) in enumerate(top5.iterrows(), 1):
+for i, (_, row) in enumerate(top4.iterrows(), 1):
     print(f"{i}. {row['station']}  |  nRMS={row['mean_nrms']:.3f}  |  "
           f"LogLike={row['mean_like']:.2f}  |  KLd={row['mean_KLd']:.2f}  |  "
           f"Uncert={row['mean_uncert']:.3f}  |  Samples={row['n_eff']}")

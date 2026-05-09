@@ -20,6 +20,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
+from station_config import SELECTED_STATIONS
 
 # ── constants & paths ──────────────────────────────────────────────────────────
 MU0   = 4 * np.pi * 1e-7          # H/m
@@ -28,8 +29,9 @@ OBS   = os.path.join(BASE, "data", "observed_data")
 RES   = os.path.join(BASE, "output", "results")
 OUT   = os.path.join(BASE, "output")
 
-TOP5      = ['IAL37_05', 'IAJ39_05', 'CON27_05', 'OKU32_05', 'GAX54_05']
-STATIONS  = sorted([d for d in os.listdir(RES) if os.path.isdir(os.path.join(RES, d))])
+TOP4      = SELECTED_STATIONS
+STATIONS  = sorted([d for d in os.listdir(RES)
+                    if os.path.isdir(os.path.join(RES, d)) and not d.startswith('SYN')])
 DEPTH_MAX = 350        # km
 RHO_MIN, RHO_MAX = -0.5, 3.2
 
@@ -116,7 +118,7 @@ figA, axsA = plt.subplots(NROWS, NCOLS, figsize=(18, 16),
 
 for idx, sta in enumerate(STATIONS):
     ax = axsA.flat[idx]
-    is_top5 = sta in TOP5
+    is_top5 = sta in TOP4
     nb = nb_data.get(sta)
     if nb is None:
         ax.set_visible(False); continue
@@ -158,7 +160,7 @@ figB, axsB = plt.subplots(NROWS, NCOLS, figsize=(18, 22),
 
 for idx, sta in enumerate(STATIONS):
     ax = axsB.flat[idx]
-    is_top5 = sta in TOP5
+    is_top5 = sta in TOP4
     nb = nb_data.get(sta)
 
     try:
@@ -168,13 +170,10 @@ for idx, sta in enumerate(STATIONS):
                          color='steelblue', alpha=0.22, label='Bayes 90% CI')
         ax.plot(bay['pmean'], bay['z'],
                 color='steelblue', lw=1.4, label='Bayes mean')
-        # Basic Niblett-Bostick and Bostick (1977) phase-corrected version
+        # Bostick (1977) phase-corrected NB only (NB basic removed)
         if nb is not None:
-            ax.plot(nb['log_rho_a'], nb['d_NB'],
-                    color='darkorange', lw=1.4, linestyle='-',
-                    marker='o', ms=2, label='NB basic')
             ax.plot(nb['log_rho_bostick'], nb['d_NB'],
-                    color='purple', lw=1.4, linestyle='--',
+                    color='#E84393', lw=1.4, linestyle='--',
                     label='NB Bostick-corrected')
     except Exception as e:
         ax.text(0.5, 0.5, str(e), transform=ax.transAxes,
@@ -184,7 +183,6 @@ for idx, sta in enumerate(STATIONS):
     try:
         x_vals = np.concatenate([
             bay['pmean'], bay['p5'], bay['p95'],
-            nb['log_rho_a']        if nb is not None else [],
             nb['log_rho_bostick']  if nb is not None else [],
         ])
         x_vals = x_vals[np.isfinite(x_vals)]
@@ -210,26 +208,25 @@ for idx, sta in enumerate(STATIONS):
 
 handles, labels = axsB.flat[0].get_legend_handles_labels()
 figB.legend(handles, labels, loc='lower right', fontsize=9,
-            framealpha=0.9, ncol=4, bbox_to_anchor=(0.99, 0.01))
+            framealpha=0.9, ncol=3, bbox_to_anchor=(0.99, 0.01))
 for idx in range(len(STATIONS), NROWS * NCOLS):
     axsB.flat[idx].set_visible(False)
 
 figB.suptitle(
-    'Bayesian Inversion vs Niblett-Bostick Deterministic Transform\n'
-    'All 23 stations  |  Orange = NB basic  |  Purple dashed = NB Bostick-corrected  '
-    '|  Red border = Top-5',
+    'Bayesian Inversion vs Niblett-Bostick (Bostick-corrected) Transform\n'
+    'All 23 stations  |  Pink dashed = NB Bostick-corrected  |  Red border = Top-4 selected',
     fontsize=12, fontweight='bold', y=0.995)
 outB = os.path.join(OUT, "nb_comparison_all_stations.png")
 figB.savefig(outB, dpi=180, bbox_inches='tight')
 plt.close(figB)
 print(f"Saved all-stations comparison → {outB}")
 
-# ── Figure C: Top-5 detail (full posterior PDF + NB) ──────────────────────────
-rank_labels = ['1st', '2nd', '3rd', '4th', '5th']
-figC, axsC = plt.subplots(1, 5, figsize=(20, 10),
+# ── Figure C: Top-4 detail (full posterior PDF + NB Bostick-corrected) ────────
+rank_labels = ['1st', '2nd', '3rd', '4th']
+figC, axsC = plt.subplots(1, 4, figsize=(18, 10),
                            gridspec_kw=dict(wspace=0.35))
 
-for col, (sta, rank) in enumerate(zip(TOP5, rank_labels)):
+for col, (sta, rank) in enumerate(zip(TOP4, rank_labels)):
     ax = axsC[col]
     bay = load_bayesian(sta)
     nb  = nb_data[sta]
@@ -241,28 +238,25 @@ for col, (sta, rank) in enumerate(zip(TOP5, rank_labels)):
     logPDF[logPDF < -2] = np.nan
 
     pcm = ax.pcolormesh(bay['rho'], bay['z'], logPDF,
-                        cmap='inferno', vmin=-2, vmax=0.5, shading='auto')
+                        cmap='plasma', vmin=-2, vmax=0.5, shading='auto')
 
     # Bayesian bounds
     ax.step(bay['p5'],   bay['z'], where='mid', color='white', lw=1.2,
             linestyle='--', alpha=0.85)
     ax.step(bay['p95'],  bay['z'], where='mid', color='white', lw=1.2,
             linestyle='--', alpha=0.85, label='Bayes 90% CI')
-    ax.step(bay['pmean'], bay['z'], where='mid', color='cyan', lw=1.5,
+    ax.step(bay['pmean'], bay['z'], where='mid', color='#00E5FF', lw=2.0,
             label='Bayes mean')
 
-    # Basic NB and Bostick (1977) phase-corrected NB
-    ax.plot(nb['log_rho_a'], nb['d_NB'],
-            color='gold', lw=2.0, linestyle='-',
-            marker='o', ms=3, label='NB basic', zorder=5)
+    # Bostick (1977) phase-corrected NB only
     ax.plot(nb['log_rho_bostick'], nb['d_NB'],
-            color='violet', lw=2.0, linestyle='--',
+            color='#76FF03', lw=2.0, linestyle='--',
             marker='s', ms=2.5, label='NB Bostick-corrected', zorder=5)
 
     ax.set_xlim(RHO_MIN, RHO_MAX)
     ax.set_ylim(0, DEPTH_MAX)
     ax.invert_yaxis()
-    ax.set_xlabel('log₁₀ρ (Ω·m)', fontsize=11)
+    ax.set_xlabel('log$_{10}$ρ (Ω·m)', fontsize=11)
     if col == 0:
         ax.set_ylabel('Depth (km)', fontsize=11)
     ax.set_title(f'({rank})  {sta.replace("_05","")}',
@@ -270,24 +264,22 @@ for col, (sta, rank) in enumerate(zip(TOP5, rank_labels)):
     ax.tick_params(labelsize=9)
 
     cb = plt.colorbar(pcm, ax=ax, shrink=0.70, pad=0.02)
-    cb.set_label('log₁₀(PDF)', fontsize=8)
+    cb.set_label('log$_{10}$(PDF)', fontsize=8)
     cb.ax.tick_params(labelsize=7)
 
 handles_leg = [
-    plt.Line2D([0],[0], color='white',  lw=1.2, ls='--',
+    plt.Line2D([0],[0], color='white',   lw=1.2, ls='--',
                label='Bayesian 90% CI (p5/p95)'),
-    plt.Line2D([0],[0], color='cyan',   lw=1.5,
+    plt.Line2D([0],[0], color='#00E5FF', lw=2.0,
                label='Bayesian posterior mean'),
-    plt.Line2D([0],[0], color='gold',   lw=2.0, marker='o', ms=5,
-               label='NB basic  [ρ_NB = ρ_a]'),
-    plt.Line2D([0],[0], color='violet', lw=2.0, ls='--', marker='s', ms=4,
+    plt.Line2D([0],[0], color='#76FF03', lw=2.0, ls='--', marker='s', ms=4,
                label='NB Bostick-corrected  [ρ_B = ρ_a·(1+n)/(1−n)]'),
 ]
-figC.legend(handles=handles_leg, loc='lower center', ncol=4,
+figC.legend(handles=handles_leg, loc='lower center', ncol=3,
             fontsize=9, framealpha=0.9, bbox_to_anchor=(0.5, -0.03))
 figC.suptitle(
-    'Top-5 Stations: Bayesian Posterior vs Niblett-Bostick Transforms\n'
-    'Basic NB uses ρ_a directly; Bostick-corrected adjusts for the log-log slope '
+    'Top-4 Selected Stations: Bayesian Posterior vs Niblett-Bostick (Bostick-corrected) Transform\n'
+    'Bostick-corrected NB adjusts for the log-log slope '
     'n = d(log ρ_a)/d(log T) — positive n (phase > 45°) raises ρ, negative n lowers it.',
     fontsize=12, fontweight='bold', y=1.03)
 
