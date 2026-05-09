@@ -71,30 +71,59 @@ A composite weighted rank was computed with weights 0.30, 0.25, 0.20, and 0.15 f
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.97\textwidth]{figures/station_quality_comparison.png}
-  \caption[Station quality comparison across 23 inverted stations]{Comparison of four quality metrics across all 23 inverted stations. The four selected stations are highlighted in red with a star marker. From left to right and top to bottom: nRMS deviation from unity (lower is better), mean log-likelihood (higher is better), mean KL divergence from the prior (higher is better), and mean posterior uncertainty $p_{95}-p_{5}$ in $\log_{10}(\rho)$ (lower is better).}
+  \caption[Station quality assessment across all 23 inverted stations]{Quality assessment for all 23 inverted stations across six metrics. Red bars (marked $\bigstar$) indicate the four selected stations. Top-left: mean nRMS deviation from unity (lower = better; dashed line at nRMS\,=\,1). Top-right: mean log-likelihood (higher = better). Middle-left: mean KL divergence from the prior (higher = more informative data). Middle-right: posterior uncertainty $p_{95}-p_{5}$ in $\log_{10}(\rho)$ (lower = better resolved). Bottom: effective sample count and composite weighted rank score.}
   \label{fig:station_quality}
 \end{figure}
 
-\subsection{Selected Stations}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/data_fit_all_stations.png}
+  \caption[Bayesian data-fit validation for all 23 inverted stations]{Data-fit validation for all 23 stations. Each panel shows the observed apparent resistivity (black circles with error bars) against the Bayesian posterior-mean forward prediction (blue curve). Red-bordered panels are the four stations selected for detailed analysis. The Bayesian NRMS annotation in each panel quantifies goodness of fit; values near unity indicate a statistically well-calibrated inversion.}
+  \label{fig:data_fit_all}
+\end{figure}
+
+\subsection{Selection Criteria and Justification}
 \label{sec:selected_stations}
 
-Table~\ref{tab:stations} lists the four selected stations with their inversion quality metrics and tectonic province. The selection balances objective metric performance with geographic and tectonic diversity across Eastern North America.
+Station selection followed two simultaneous criteria: \textbf{(i) acceptable inversion quality}, defined as an nRMS within a physically plausible range ($0.3$--$1.3$), good chain convergence, and adequate posterior constraint; and \textbf{(ii) maximum tectonic diversity}, to ensure that the four stations collectively sample distinct lithospheric provinces of Eastern North America rather than clustering in a single geological setting.
+
+Applying criterion (i) alone would favour stations such as IAN36 (nRMS\,=\,0.32) and ILN43 (nRMS\,=\,0.48), which achieve near-perfect data fits. However, both IAN36 and ILN43 lie on the Midcontinent platform in Iowa and central Illinois respectively — the same tectonic province as IAL37 and IAJ39. Selecting them would yield four stations from the same geological regime while leaving the Appalachian orogen and Atlantic passive margin entirely unrepresented. GAX54 was therefore chosen over IAN36 and ILN43 because it is the only station in the working set located in the Appalachian--Coastal Plain province of Georgia, providing the easternmost and tectonically most distinct sampling point in the study area. Its nRMS of 0.941 indicates a well-calibrated, statistically consistent fit. It is also worth noting that an anomalously low nRMS ($\ll 1$) can indicate that the formal error bars at a station are overly conservative, rather than signalling a better inversion result.
+
+ILQ44 ranks last in the composite quality score primarily because its log-likelihood (8.72) and KL divergence (55.80) are modest compared with the Midcontinent stations. These low values reflect the relative simplicity of the Illinois Basin impedance response — a monotonically smooth curve driven by a thick, uniform sedimentary package — rather than any deficiency in the inversion. A simple structure produces quick convergence to a narrow posterior, which naturally carries less information gain relative to the prior. The station was selected because the Illinois Basin / New Madrid Seismic Zone is a geologically critical target: it is the only major intracratonic sedimentary basin in the working set, and its resistivity structure bears directly on the interpretation of the seismically active Reelfoot Rift beneath. Its nRMS of 0.392 confirms that the model fits the data closely, and it retains 90\,000 effective posterior samples — adequate for robust statistical inference.
+
+Table~\ref{tab:stations} lists the four selected stations with their inversion quality metrics and tectonic province.
 
 \begin{table}[H]
   \centering
-  \caption{Four stations selected for detailed analysis and their key quality metrics.}
+  \caption{Four stations selected for detailed analysis with key quality metrics.}
   \label{tab:stations}
   \begin{tabular}{@{}lccccl@{}}
     \toprule
     \textbf{Station} & \textbf{nRMS} & \textbf{Log-like} & \textbf{KLd} & \textbf{Uncert.} & \textbf{Province} \\
     \midrule
-    IAL37\_05 & 1.248 & 148.71 & 67.44 & 0.464 & Iowa/Illinois Interior \\
-    IAJ39\_05 & 0.853 &  43.74 & 73.26 & 0.314 & Iowa/Illinois Interior \\
+    IAL37\_05 & 1.248 & 148.71 & 67.44 & 0.464 & Iowa Horst / MCR axis \\
+    IAJ39\_05 & 0.853 &  43.74 & 73.26 & 0.314 & MCR eastern flank \\
     ILQ44\_05 & 0.392 &   8.72 & 55.80 & 0.675 & Illinois Basin / New Madrid \\
-    GAX54\_05 & 0.941 &  53.18 & 59.45 & 0.704 & Atlantic Coastal Plain \\
+    GAX54\_05 & 0.941 &  53.18 & 59.45 & 0.704 & Appalachian / Coastal Plain \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Figure~\ref{fig:station_map} shows the geographic distribution of all 23 inverted stations, with the four selected stations annotated by rank and Bayesian nRMS. The stations span an east--west range of approximately $20^\circ$ of longitude and a north--south range of $10^\circ$ of latitude, providing broad lithospheric coverage across three geologically distinct provinces.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/station_selection_map.png}
+  \caption[Geographic distribution of 23 MT stations with 4 selected stations highlighted]{Geographic distribution of all 23 inverted MT stations (grey circles) across Eastern and Central North America. The four selected stations are shown as coloured stars annotated with their rank and Bayesian nRMS value. Province labels indicate the principal tectonic settings sampled: Midcontinent Rift System (IAL37, IAJ39), Illinois Basin / New Madrid Seismic Zone (ILQ44), and Appalachian / Atlantic Coastal Plain (GAX54). The deliberate geographic spread ensures the study captures a range of crustal and lithospheric structures.}
+  \label{fig:station_map}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/data_fit_top5_detail.png}
+  \caption[Detailed data-fit for the four selected stations]{Apparent resistivity (top row) and phase (bottom row) data fits for the four selected stations. Blue curves show the Bayesian posterior-mean forward response; black circles with error bars are the observed data. The close agreement between predicted and observed curves confirms that the inversion has converged to a physically consistent model at each site.}
+  \label{fig:data_fit_top4}
+\end{figure}
 
 \subsection{Regional Geology of the Selected Stations}
 \label{sec:regional_geology}
