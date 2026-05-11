@@ -1,5 +1,3 @@
-clc; clear all;
-
 try
     load('MT_TD_Chain_Processed.mat');
     fprintf('Plotting MT chains (log-depth) \n')
@@ -108,7 +106,7 @@ save(filename,'S','nrms_all','ngrid','step','-v7.3')
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 fnt_headg = 14; fnt_ticks = 12;     fnt_label = 12;    marksize = 8;
 
-xwidth = 800; ywidth = 600;
+xwidth = 1200; ywidth = 600;
 
 figure1 = figure;
 set(gcf,'PaperPositionMode','auto')
@@ -144,7 +142,8 @@ set(gca,'YDir','reverse','Xtick',-1:1:6)
 ylim([S.zPlot(1) S.zPlot(end-1)])
 set(gca,'FontSize',fnt_ticks)
 c = colorbar;
-c.Label.String = 'log10 (PDF)';
+c.Title.String = 'log_{10}(PDF)';
+c.Title.FontSize = fnt_ticks;
 
 subplot(1,3,2)
 kPDF = sum(S.kSamples,2,'omitnan')./(sum(S.kSamples(:),'omitnan')*S.dz);

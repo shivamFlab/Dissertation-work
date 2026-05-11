@@ -285,16 +285,19 @@ print(f"Saved → {outA}")
 
 # ============================================================
 # FIGURE B
-# BAYESIAN VS NB
+# BAYESIAN VS NB  (2-column layout for larger panels)
 # ============================================================
 
+NCOLS_B = 2
+NROWS_B = int(np.ceil(len(STATIONS) / NCOLS_B))
+
 figB, axsB = plt.subplots(
-    NROWS,
-    NCOLS,
-    figsize=(22, 30),
+    NROWS_B,
+    NCOLS_B,
+    figsize=(16, max(NROWS_B * 8, 16)),
     gridspec_kw=dict(
-        hspace=0.75,
-        wspace=0.50
+        hspace=0.55,
+        wspace=0.45
     )
 )
 
@@ -393,23 +396,23 @@ for idx, sta in enumerate(STATIONS):
 
     ax.invert_yaxis()
 
-    ax.tick_params(labelsize=10)
+    ax.tick_params(labelsize=13)
 
     ax.set_xlabel(
         'log₁₀ρ (Ω·m)',
-        fontsize=11
+        fontsize=14
     )
 
     ax.set_ylabel(
         'Depth (km)',
-        fontsize=11
+        fontsize=14
     )
 
     title_col = '#CC0000' if is_top5 else '#222222'
 
     ax.set_title(
         sta.replace('_05', ''),
-        fontsize=13,
+        fontsize=16,
         fontweight='bold' if is_top5 else 'normal',
         color=title_col,
         pad=8
@@ -429,7 +432,7 @@ figB.legend(
     handles,
     labels,
     loc='lower center',
-    fontsize=13,
+    fontsize=14,
     framealpha=0.95,
     ncol=3,
     bbox_to_anchor=(0.5, 0.01)
@@ -439,13 +442,7 @@ for idx in range(len(STATIONS), len(axsB)):
 
     axsB[idx].set_visible(False)
 
-figB.suptitle(
-    'Bayesian Inversion vs Niblett-Bostick Transform\n'
-    'Pink dashed = NB Bostick-corrected  |  Red border = Top-4 selected',
-    fontsize=20,
-    fontweight='bold',
-    y=0.995
-)
+figB.tight_layout(pad=0.5)
 
 outB = os.path.join(
     OUT,
@@ -461,6 +458,75 @@ figB.savefig(
 plt.close(figB)
 
 print(f"Saved → {outB}")
+
+# ============================================================
+# FIGURE B2 — 23 INDIVIDUAL NB COMPARISON PNGs (one per station)
+# ============================================================
+
+NB_PER_STA_DIR = os.path.join(OUT, "nb_per_station")
+os.makedirs(NB_PER_STA_DIR, exist_ok=True)
+
+for sta in STATIONS:
+
+    is_top5 = sta in TOP4
+    nb      = nb_data.get(sta)
+
+    fig_s, ax = plt.subplots(1, 1, figsize=(5, 5))
+
+    try:
+        bay = load_bayesian(sta)
+
+        ax.fill_betweenx(bay['z'], bay['p5'], bay['p95'],
+                         color='steelblue', alpha=0.22, label='Bayes 90% CI')
+
+        ax.plot(bay['pmean'], bay['z'], color='steelblue',
+                lw=2.0, label='Bayes mean')
+
+        if nb is not None:
+            ax.plot(nb['log_rho_bostick'], nb['d_NB'],
+                    color='#E84393', lw=2.0, linestyle='--',
+                    label='NB Bostick-corrected')
+
+    except Exception as e:
+        ax.text(0.5, 0.5, str(e), transform=ax.transAxes,
+                ha='center', va='center', fontsize=8, color='red')
+
+    try:
+        x_vals = np.concatenate([bay['pmean'], bay['p5'], bay['p95'],
+                                  nb['log_rho_bostick'] if nb is not None else []])
+        x_vals = x_vals[np.isfinite(x_vals)]
+        xlo = max(RHO_MIN, np.percentile(x_vals, 2) - 0.4)
+        xhi = min(RHO_MAX, np.percentile(x_vals, 98) + 0.4)
+        if xhi - xlo < 1.0:
+            mid = (xlo + xhi) / 2
+            xlo, xhi = mid - 0.5, mid + 0.5
+    except Exception:
+        xlo, xhi = RHO_MIN, RHO_MAX
+
+    ax.set_xlim(xlo, xhi)
+    ax.set_ylim(0, DEPTH_MAX)
+    ax.invert_yaxis()
+    ax.tick_params(labelsize=13)
+    ax.set_xlabel('log₁₀ρ (Ω·m)', fontsize=14)
+    ax.set_ylabel('Depth (km)', fontsize=14)
+    ax.legend(fontsize=11, loc='lower right')
+
+    title_col = '#CC0000' if is_top5 else '#222222'
+    ax.set_title(sta.replace('_05', ''), fontsize=13,
+                 fontweight='bold' if is_top5 else 'normal',
+                 color=title_col)
+
+    if is_top5:
+        for sp in ax.spines.values():
+            sp.set_edgecolor('#CC0000')
+            sp.set_linewidth(2.0)
+
+    fig_s.tight_layout()
+    out_s = os.path.join(NB_PER_STA_DIR, f"{sta.replace('_05', '')}.png")
+    fig_s.savefig(out_s, dpi=180, bbox_inches='tight')
+    plt.close(fig_s)
+
+print(f"Saved 23 individual NB PNGs → {NB_PER_STA_DIR}")
 
 # ============================================================
 # FIGURE C

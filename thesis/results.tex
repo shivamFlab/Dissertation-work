@@ -83,18 +83,127 @@ with the Bostick (1977) phase-correction applied to account for the local log--l
 \end{equation}
 When the phase exceeds $45^\circ$ (i.e.\ $n>0$, a more resistive layer below), the correction raises $\rho_B$ above $\rho_a$; when the phase is below $45^\circ$ (i.e.\ $n<0$, a conductor below), it lowers $\rho_B$. This makes the Bostick-corrected curve more sensitive to resistivity contrasts than the basic NB profile and a more faithful qualitative guide to sub-surface structure. Figure~\ref{fig:nb_all} shows the Bostick-corrected NB curve (pink dashed) overlaid on the Bayesian 90\,\% credible interval and posterior mean for all 23 stations; the four selected stations are highlighted with red borders.
 
-\begin{figure}[H]
+% ---- NB comparison: page 1 (stations 1-6) -----------------------------------
+\begin{figure}[p]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/nb_comparison_all_stations.png}
-  \caption[Bayesian posterior vs Bostick-corrected Niblett--Bostick transform for all 23 stations]{Comparison of the Bostick-corrected Niblett--Bostick transform (pink dashed curve) with the Bayesian 1D posterior (blue shaded = 90\,\% credible interval; blue line = posterior mean) for all 23 inverted stations. Stations with red borders are the four selected for detailed analysis. Where the NB curve falls within the Bayesian CI the two approaches agree; systematic divergence at depth reflects the additional resolution provided by the Bayesian framework. The NB transform provides no uncertainty estimate and cannot resolve sharp layer boundaries, but serves as a model-free cross-check of the overall resistivity structure.}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{nb_per_station/CON27} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/GAX54} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/IAJ39} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/IAL37} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/IAN36} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/ILN43} \\
+  \end{tabular}
+  \caption[Bayesian posterior vs NB transform, stations 1--6]{Bostick-corrected Niblett--Bostick transform (pink dashed) overlaid on the Bayesian 1D posterior (blue shaded = 90\,\% CI; blue line = posterior mean) for stations CON27 to ILN43. Red borders indicate the four selected stations. \textit{(Continued on next page.)}}
   \label{fig:nb_all}
 \end{figure}
 
-\begin{figure}[H]
+% ---- NB comparison: page 2 (stations 7-12) ----------------------------------
+\begin{figure}[p]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/data_fit_all_stations.png}
-  \caption[Bayesian data-fit validation for all 23 inverted stations]{Data-fit validation for all 23 stations. Each panel shows the observed apparent resistivity (black circles with error bars) against the Bayesian posterior-mean forward prediction (blue curve). Red-bordered panels are the four stations selected for detailed analysis. The Bayesian NRMS annotation in each panel quantifies goodness of fit; values near unity indicate a statistically well-calibrated inversion.}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{nb_per_station/ILQ44} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/INQ46} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/KSP29} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/KSS31} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/MNE34} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/MOO38} \\
+  \end{tabular}
+  \caption[Bayesian posterior vs NB transform, stations 7--12]{(\textit{Continued}) ILQ44 to MOO38. \textit{(Continued on next page.)}}
+  \label{fig:nb_all_p2}
+\end{figure}
+
+% ---- NB comparison: page 3 (stations 13-18) ---------------------------------
+\begin{figure}[p]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{nb_per_station/NDB26} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/NDF28} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/NEO34} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/OKT29} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/OKU32} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/SDG31} \\
+  \end{tabular}
+  \caption[Bayesian posterior vs NB transform, stations 13--18]{(\textit{Continued}) NDB26 to SDG31. \textit{(Continued on next page.)}}
+  \label{fig:nb_all_p3}
+\end{figure}
+
+% ---- NB comparison: page 4 (stations 19-23) ---------------------------------
+\begin{figure}[p]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{nb_per_station/TXA38} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/TXB30} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/TXG39} &
+    \includegraphics[width=0.45\textwidth]{nb_per_station/TXY33} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{nb_per_station/TXZ34} &
+    \phantom{\includegraphics[width=0.45\textwidth]{nb_per_station/TXZ34}} \\
+  \end{tabular}
+  \caption[Bayesian posterior vs NB transform, stations 19--23]{(\textit{Continued}) TXA38 to TXZ34. Where the NB curve falls within the Bayesian CI the two approaches agree; divergence at depth reflects additional resolution from the Bayesian framework.}
+  \label{fig:nb_all_p4}
+\end{figure}
+
+\clearpage
+
+\noindent\textbf{Description of Figures~\ref{fig:nb_all}--\ref{fig:nb_all_p4} (preceding four pages):}
+Each panel in Figures~\ref{fig:nb_all}--\ref{fig:nb_all_p4} shows the Bostick-corrected Niblett--Bostick (NB) profile (pink dashed line) overlaid on the Bayesian 1D posterior for a single station. The blue shaded band is the 90\,\% posterior credible interval, and the solid blue line is the posterior mean resistivity profile. The $x$-axis shows $\log_{10}\rho$ (ohm-m) and the $y$-axis shows depth in kilometres (0--350\,km). Stations highlighted with a red border (IAL37, IAJ39, ILQ44, GAX54) are the four stations selected for detailed analysis. Across all 23 stations the Bostick-corrected NB profile generally falls within the Bayesian credible interval in the well-resolved crustal depth range, confirming internal consistency between the two independent approaches. Divergence at greater depths ($>150$\,km) reflects the additional depth resolution gained by the full Bayesian framework, which propagates uncertainty from the entire period range simultaneously rather than treating each period independently as the NB transform does.
+
+% ---- Data-fit: page 1 (stations 1-8) ----------------------------------------
+\begin{figure}[p]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/CON27} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/GAX54} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/IAJ39} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/IAL37} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/IAN36} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/ILN43} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/ILQ44} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/INQ46} \\
+  \end{tabular}
+  \caption[Bayesian data-fit validation, stations 1--8]{Data-fit validation for stations CON27 to INQ46. Each panel shows observed apparent resistivity (black circles with error bars) against the Bayesian posterior-mean forward prediction (blue curve) with NRMS annotation. Red borders indicate the four selected stations. \textit{(Continued on next page.)}}
   \label{fig:data_fit_all}
+\end{figure}
+
+% ---- Data-fit: page 2 (stations 9-16) ---------------------------------------
+\begin{figure}[p]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/KSP29} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/KSS31} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/MNE34} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/MOO38} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/NDB26} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/NDF28} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/NEO34} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/OKT29} \\
+  \end{tabular}
+  \caption[Bayesian data-fit validation, stations 9--16]{(\textit{Continued}) KSP29 to OKT29. \textit{(Continued on next page.)}}
+  \label{fig:data_fit_all_p2}
+\end{figure}
+
+% ---- Data-fit: page 3 (stations 17-23) --------------------------------------
+\begin{figure}[p]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/OKU32} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/SDG31} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/TXA38} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/TXB30} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/TXG39} &
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/TXY33} \\[2pt]
+    \includegraphics[width=0.45\textwidth]{datafit_per_station/TXZ34} &
+    \phantom{\includegraphics[width=0.45\textwidth]{datafit_per_station/TXZ34}} \\
+  \end{tabular}
+  \caption[Bayesian data-fit validation, stations 17--23]{(\textit{Continued}) OKU32 to TXZ34. NRMS values near unity indicate a statistically well-calibrated inversion.}
+  \label{fig:data_fit_all_p3}
 \end{figure}
 
 \subsection{Selection Criteria and Justification}
@@ -109,6 +218,7 @@ ILQ44 ranks last in the composite quality score primarily because its log-likeli
 Table~\ref{tab:stations} lists the four selected stations with their inversion quality metrics and tectonic province.
 
 \begin{table}[H]
+\vspace{-4pt}
   \centering
   \caption{Four stations selected for detailed analysis with key quality metrics.}
   \label{tab:stations}
@@ -122,6 +232,7 @@ Table~\ref{tab:stations} lists the four selected stations with their inversion q
     GAX54\_05 & 0.941 &  53.18 & 59.45 & 0.704 & Appalachian / Coastal Plain \\
     \bottomrule
   \end{tabular}
+\vspace{-4pt}
 \end{table}
 
 Figure~\ref{fig:station_map} shows the geographic distribution of all 23 inverted stations, with the four selected stations annotated by rank and Bayesian nRMS. The stations span an east--west range of approximately $20^\circ$ of longitude and a north--south range of $10^\circ$ of latitude, providing broad lithospheric coverage across three geologically distinct provinces.
@@ -135,8 +246,18 @@ Figure~\ref{fig:station_map} shows the geographic distribution of all 23 inverte
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/data_fit_top5_detail.png}
-  \caption[Detailed data-fit for the four selected stations]{Apparent resistivity (top row) and phase (bottom row) data fits for the four selected stations. Blue curves show the Bayesian posterior-mean forward response; black circles with error bars are the observed data. The close agreement between predicted and observed curves confirms that the inversion has converged to a physically consistent model at each site.}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{cc}
+    \includegraphics[width=0.48\textwidth]{datafit_top4/IAL37_app} &
+    \includegraphics[width=0.48\textwidth]{datafit_top4/IAL37_pha} \\[2pt]
+    \includegraphics[width=0.48\textwidth]{datafit_top4/IAJ39_app} &
+    \includegraphics[width=0.48\textwidth]{datafit_top4/IAJ39_pha} \\[2pt]
+    \includegraphics[width=0.48\textwidth]{datafit_top4/ILQ44_app} &
+    \includegraphics[width=0.48\textwidth]{datafit_top4/ILQ44_pha} \\[2pt]
+    \includegraphics[width=0.48\textwidth]{datafit_top4/GAX54_app} &
+    \includegraphics[width=0.48\textwidth]{datafit_top4/GAX54_pha} \\
+  \end{tabular}
+  \caption[Detailed data-fit for the four selected stations]{Apparent resistivity (left column) and phase (right column) data fits for the four selected stations. Blue curves show the Bayesian posterior-mean forward response; black circles with error bars are the observed data. The close agreement between predicted and observed curves confirms that the inversion has converged to a physically consistent model at each site.}
   \label{fig:data_fit_top4}
 \end{figure}
 
@@ -390,6 +511,8 @@ Figure~\ref{fig:datafit} shows the four-station verification. The left column of
 
 The predicted responses match the observed apparent resistivity and phase curves for all four stations across the measured period range. In all cases the observed data fall within or very close to the predicted $p_5$--$p_{95}$ band, confirming that:
 \begin{enumerate}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
   \item The rj-MCMC chains have converged to the correct posterior distribution.
   \item The noise hyperparameter has been correctly estimated by the hierarchical treatment.
   \item The posterior mean model is a physically valid 1D representation of the observed MT response at each site.

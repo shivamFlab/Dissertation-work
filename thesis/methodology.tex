@@ -21,8 +21,8 @@ The study area encompasses the eastern half of North America, defined approximat
 All MT transfer functions used in this study were downloaded from the IRIS EMTF online archive \citep{kelbert2011}, which distributes broadband impedance tensors in a standardised XML format. Two campaigns contribute the majority of the data:
 
 \begin{itemize}
-  \item \emph{USArray Transportable Array MT component}: The EarthScope Transportable Array conducted MT measurements at a subset of its seismic stations across the conterminous United States between 2007 and 2018. Each broadband site provides impedance data covering periods from approximately 0.01 to $10^4$\,s.
-  \item \emph{USMTArray}: A dedicated magnetotelluric deployment that supplemented the USArray coverage, particularly in the eastern United States and along the Atlantic seaboard.
+  \item \emph{USArray Transportable Array MT component}: The EarthScope Transportable Array \citep{meltzer1999} conducted MT measurements at a subset of its seismic stations across the conterminous United States between 2007 and 2018. Each broadband site provides impedance data covering periods from approximately 0.01 to $10^4$\,s.
+  \item \emph{USMTArray}: A dedicated magnetotelluric deployment \citep{schultz2010} that supplemented the USArray coverage, particularly in the eastern United States and along the Atlantic seaboard \citep{bedrosian2014}.
 \end{itemize}
 
 The merged catalogue used in this work contains several hundred stations distributed across Eastern North America. The XML format includes the full impedance tensor $\mathbf{Z}(\omega)$, the vertical-field tipper, per-period error covariance matrices, station coordinates, and a metadata block recording the instrument type and processing parameters.
@@ -220,11 +220,7 @@ Once a chain has run to completion, the raw MCMC output is transformed into a se
 
 The first step is burn-in removal and thinning: the initial 50\,\% of each chain's samples are discarded to allow the sampler to reach stationarity, and the remaining samples are thinned by retaining every 25th sample to reduce autocorrelation. Samples with nRMS exceeding 5 are treated as outliers and excluded.
 
-The accepted ensemble is then binned onto a two-dimensional grid of depth and $\log_{10}\rho$ to form the posterior probability density of resistivity at each depth. The 5th and 95th percentile envelopes are extracted at each depth bin and overlain on the resulting heatmap as confidence bounds. A companion view on a logarithmic depth axis highlights shallow-crustal structure that the linear-depth axis compresses visually.
-
-The depths of all internal Voronoi nodes across the retained ensemble are accumulated into a normalised per-depth histogram, producing the interface probability density. Peaks in this curve identify depths at which the data require a layer boundary with high confidence. The histogram of the number of layers $k$ across the ensemble provides a quantitative measure of the posterior-preferred model complexity.
-
-A trace plot and histogram of the inferred noise-scaling hyperparameter $\sigma_d$ are produced to confirm that the hierarchical noise estimation has converged. Finally, the posterior ensemble is projected onto pairwise depth-band scatter plots for three pre-defined zones (upper crust 5--15\,km; lithospheric mantle 80--150\,km; sub-lithospheric mantle 200--300\,km), revealing whether resistivities in different depth ranges are statistically independent or correlated.
+The accepted ensemble is binned onto a depth--$\log_{10}\rho$ grid to form the posterior PDF; the 5th and 95th percentile envelopes are overlain as confidence bounds, and a companion log-depth view highlights near-surface structure. Voronoi node depths are accumulated into a normalised interface probability density whose peaks identify high-confidence layer boundaries, while the $k$-histogram quantifies posterior model complexity. A $\sigma_d$ trace plot confirms convergence of the hierarchical noise estimation, and depth-band cross-plots for three zones (upper crust 5--15\,km; lithospheric mantle 80--150\,km; sub-lithospheric 200--300\,km) reveal inter-depth resistivity correlations.
 
 \section{Reproducibility}
 

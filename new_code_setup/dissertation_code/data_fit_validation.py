@@ -169,69 +169,210 @@ fig1.legend(handles, labels, loc='lower right', fontsize=9,
 for idx in range(len(STATIONS), NROWS * NCOLS):
     axes1.flat[idx].set_visible(False)
 
-fig1.suptitle(
-    'Data-Fit Validation: Observed MT Apparent Resistivity vs Bayesian Forward Predictions\n'
-    'All 23 stations  |  Bay = Bayesian NRMS  |  Red-bordered = Top-4 selected stations',
-    fontsize=11, fontweight='bold', y=0.998)
+fig1.tight_layout(pad=0.5)
 
 out1 = os.path.join(OUT, "data_fit_all_stations.png")
 fig1.savefig(out1, dpi=180, bbox_inches='tight')
 plt.close(fig1)
 print(f"\nSaved → {out1}")
 
-# ── Figure 2: top-4 detail — appres (row 1) + phase (row 2) ──────────────────
-fig2, axes2 = plt.subplots(2, 4, figsize=(18, 10),
-                            gridspec_kw=dict(hspace=0.38, wspace=0.35))
+# ── Individual data-fit PNGs — one per station ────────────────────────────────
+DF_PER_STA_DIR = os.path.join(OUT, "datafit_per_station")
+os.makedirs(DF_PER_STA_DIR, exist_ok=True)
 
-for col, sta in enumerate(TOP4):
+for sta in STATIONS:
+    res     = results.get(sta)
+    is_top4 = sta in TOP4
+
+    fig_s, ax = plt.subplots(1, 1, figsize=(5, 4))
+
+    if res is not None:
+        T = res['T']
+        ax.errorbar(T, np.log10(res['rho_a_obs']),
+                    yerr=0.4343 * res['rho_a_err'] / res['rho_a_obs'],
+                    fmt='ko', ms=4, elinewidth=0.8, capsize=3,
+                    label='Observed', zorder=5)
+        ax.plot(T, np.log10(res['ra_bay']), 'b-', lw=2.0, label='Bayesian mean')
+        ax.set_xscale('log')
+        ax.set_xlabel('Period (s)', fontsize=14)
+        ax.set_ylabel('log₁₀ρa (Ω·m)', fontsize=14)
+        ax.tick_params(labelsize=12)
+        ax.text(0.03, 0.97, f"NRMS = {res['nrms_bay']:.2f}",
+                transform=ax.transAxes, fontsize=11, va='top', color='navy',
+                bbox=dict(fc='white', alpha=0.8, pad=2, edgecolor='none'))
+        ax.legend(fontsize=11, loc='lower right')
+        ax.grid(True, alpha=0.3)
+
+    title_col = '#CC0000' if is_top4 else '#222222'
+    ax.set_title(sta.replace('_05', ''), fontsize=12,
+                 fontweight='bold' if is_top4 else 'normal', color=title_col)
+    if is_top4:
+        for sp in ax.spines.values():
+            sp.set_edgecolor('#CC0000')
+            sp.set_linewidth(1.8)
+
+    fig_s.tight_layout()
+    out_s = os.path.join(DF_PER_STA_DIR, f"{sta.replace('_05', '')}.png")
+    fig_s.savefig(out_s, dpi=180, bbox_inches='tight')
+    plt.close(fig_s)
+
+print(f"Saved 23 individual data-fit PNGs → {DF_PER_STA_DIR}")
+
+# ── Figure 2: top-4 detail — 4 rows × 2 cols (each row = one station) ────────
+fig2, axes2 = plt.subplots(4, 2, figsize=(10, 18),
+                            gridspec_kw=dict(hspace=0.45, wspace=0.35))
+
+for row, sta in enumerate(TOP4):
     res = results.get(sta)
     if res is None:
         continue
     T = res['T']
 
-    # ── row 0: apparent resistivity ──────────────────────────────────────────
-    ax = axes2[0, col]
+    # ── col 0: apparent resistivity ───────────────────────────────────────────
+    ax = axes2[row, 0]
     ax.errorbar(T, np.log10(res['rho_a_obs']),
                 yerr=0.4343 * res['rho_a_err'] / res['rho_a_obs'],
                 fmt='ko', ms=4, elinewidth=1.0, capsize=3,
                 label='Observed', zorder=5)
-    ax.plot(T, np.log10(res['ra_bay']), 'b-',  lw=2.0, label='Bayesian mean')
+    ax.plot(T, np.log10(res['ra_bay']), 'b-', lw=2.0, label='Bayesian mean')
     ax.set_xscale('log')
-    ax.set_ylabel('log₁₀ρa (Ω·m)', fontsize=10)
-    ax.tick_params(labelsize=8)
-    ax.set_title(f"{sta.replace('_05','')}\n"
-                 f"Bay NRMS={res['nrms_bay']:.3f}",
-                 fontsize=10, fontweight='bold', color='#CC0000')
-    ax.set_xlabel('')
+    ax.set_ylabel('log₁₀ρa (Ω·m)', fontsize=11)
+    ax.tick_params(labelsize=9)
+    ax.set_title(f"{sta.replace('_05','')}  |  Bay NRMS = {res['nrms_bay']:.3f}",
+                 fontsize=11, fontweight='bold', color='#CC0000')
+    ax.legend(fontsize=9, loc='lower right')
+    ax.grid(True, alpha=0.3)
 
-    # ── row 1: phase ─────────────────────────────────────────────────────────
-    ax2 = axes2[1, col]
+    # ── col 1: phase ──────────────────────────────────────────────────────────
+    ax2 = axes2[row, 1]
     ax2.errorbar(T, res['phi_obs'], yerr=res['phi_err'],
                  fmt='ko', ms=4, elinewidth=1.0, capsize=3, zorder=5)
-    ax2.plot(T, res['ph_bay'], 'b-',  lw=2.0)
+    ax2.plot(T, res['ph_bay'], 'b-', lw=2.0)
     ax2.axhline(45, color='grey', lw=0.8, linestyle=':')
     ax2.set_xscale('log')
-    ax2.set_xlabel('Period (s)', fontsize=10)
-    ax2.set_ylabel('Phase (°)', fontsize=10)
+    ax2.set_xlabel('Period (s)', fontsize=11)
+    ax2.set_ylabel('Phase (°)', fontsize=11)
     ax2.set_ylim(0, 90)
-    ax2.tick_params(labelsize=8)
+    ax2.tick_params(labelsize=9)
+    ax2.grid(True, alpha=0.3)
 
-# Shared legend above the figure
+# Legend inside last row left panel
 handles_leg = [
     plt.Line2D([0],[0], color='black', marker='o', ms=5, linestyle='none',
                label='Observed'),
-    plt.Line2D([0],[0], color='blue',  lw=2.0, label='Bayesian posterior mean'),
+    plt.Line2D([0],[0], color='blue', lw=2.0, label='Bayesian posterior mean'),
 ]
-fig2.legend(handles=handles_leg, loc='upper center', ncol=2, fontsize=10,
-            framealpha=0.92, bbox_to_anchor=(0.5, 1.02))
+axes2[3, 0].legend(handles=handles_leg, fontsize=10, loc='upper left',
+                   framealpha=0.92)
 
-fig2.suptitle(
-    'Top-4 Selected Stations — Data Fit: Observed MT Data vs Bayesian Forward Predictions\n'
-    'Lower NRMS = better fit.  Blue curve = Bayesian posterior mean model.',
-    fontsize=11, fontweight='bold', y=1.06)
+fig2.tight_layout(pad=0.5)
 
 out2 = os.path.join(OUT, "data_fit_top5_detail.png")
 fig2.savefig(out2, dpi=200, bbox_inches='tight')
 plt.close(fig2)
 print(f"Saved → {out2}")
+
+# ── Individual apparent-res and phase PNGs for TOP4 (for LaTeX 4×2 grid) ──────
+DF_TOP4_DIR = os.path.join(OUT, "datafit_top4")
+os.makedirs(DF_TOP4_DIR, exist_ok=True)
+
+for sta in TOP4:
+    res = results.get(sta)
+    if res is None:
+        continue
+    T    = res['T']
+    name = sta.replace('_05', '')
+
+    # apparent resistivity
+    fig_a, ax_a = plt.subplots(1, 1, figsize=(5, 4))
+    ax_a.errorbar(T, np.log10(res['rho_a_obs']),
+                  yerr=0.4343 * res['rho_a_err'] / res['rho_a_obs'],
+                  fmt='ko', ms=4, elinewidth=0.8, capsize=3,
+                  label='Observed', zorder=5)
+    ax_a.plot(T, np.log10(res['ra_bay']), 'b-', lw=2.0, label='Bayesian mean')
+    ax_a.set_xscale('log')
+    ax_a.set_xlabel('Period (s)', fontsize=13)
+    ax_a.set_ylabel(r'$\log_{10}\rho_a$ ($\Omega\cdot$m)', fontsize=13)
+    ax_a.tick_params(labelsize=11)
+    ax_a.text(0.03, 0.97, f"NRMS = {res['nrms_bay']:.2f}",
+              transform=ax_a.transAxes, fontsize=11, va='top', color='navy',
+              bbox=dict(fc='white', alpha=0.8, pad=2, edgecolor='none'))
+    ax_a.legend(fontsize=11, loc='lower right')
+    ax_a.grid(True, alpha=0.3)
+    ax_a.set_title(name, fontsize=13, fontweight='bold', color='#CC0000')
+    fig_a.tight_layout()
+    fig_a.savefig(os.path.join(DF_TOP4_DIR, f"{name}_app.png"), dpi=180, bbox_inches='tight')
+    plt.close(fig_a)
+
+    # phase
+    fig_p, ax_p = plt.subplots(1, 1, figsize=(5, 4))
+    ax_p.errorbar(T, res['phi_obs'], yerr=res['phi_err'],
+                  fmt='ko', ms=4, elinewidth=0.8, capsize=3,
+                  label='Observed', zorder=5)
+    ax_p.plot(T, res['ph_bay'], 'b-', lw=2.0, label='Bayesian mean')
+    ax_p.axhline(45, color='grey', lw=0.8, linestyle=':')
+    ax_p.set_xscale('log')
+    ax_p.set_xlabel('Period (s)', fontsize=13)
+    ax_p.set_ylabel('Phase (°)', fontsize=13)
+    ax_p.set_ylim(0, 90)
+    ax_p.tick_params(labelsize=11)
+    ax_p.grid(True, alpha=0.3)
+    ax_p.set_title(name, fontsize=13, fontweight='bold', color='#CC0000')
+    fig_p.tight_layout()
+    fig_p.savefig(os.path.join(DF_TOP4_DIR, f"{name}_pha.png"), dpi=180, bbox_inches='tight')
+    plt.close(fig_p)
+
+print(f"Saved 8 individual app/phase PNGs for TOP4 → {DF_TOP4_DIR}")
+
+# ── 3×4 grid pages for NB comparison (2 pages, 23 stations) ──────────────────
+print("\nGenerating NB comparison 3×4 grid pages...")
+NB_per_sta_imgs = os.path.join(OUT, "nb_per_station")
+NB_GRID_STATIONS = STATIONS   # 23 stations, sorted
+
+for page in range(2):
+    page_stas = NB_GRID_STATIONS[page*12 : page*12 + 12]
+    n = len(page_stas)
+    fig_g, axes_g = plt.subplots(4, 3, figsize=(15, 20),
+                                  gridspec_kw=dict(hspace=0.42, wspace=0.38))
+    axes_g = axes_g.flatten()
+    for i, sta in enumerate(page_stas):
+        img_path = os.path.join(NB_per_sta_imgs, f"{sta.replace('_05','')}.png")
+        if os.path.exists(img_path):
+            import matplotlib.image as mpimg
+            img = mpimg.imread(img_path)
+            axes_g[i].imshow(img)
+        axes_g[i].axis('off')
+    for i in range(n, 12):
+        axes_g[i].set_visible(False)
+    fig_g.tight_layout(pad=0.3)
+    out_g = os.path.join(OUT, f"nb_grid_page{page+1}.png")
+    fig_g.savefig(out_g, dpi=200, bbox_inches='tight')
+    plt.close(fig_g)
+    print(f"Saved → {out_g}")
+
+# ── 3×4 grid pages for data-fit (2 pages, 23 stations) ───────────────────────
+print("\nGenerating data-fit 3×4 grid pages...")
+DF_per_sta_imgs = os.path.join(OUT, "datafit_per_station")
+
+for page in range(2):
+    page_stas = STATIONS[page*12 : page*12 + 12]
+    n = len(page_stas)
+    fig_g, axes_g = plt.subplots(4, 3, figsize=(15, 20),
+                                  gridspec_kw=dict(hspace=0.42, wspace=0.38))
+    axes_g = axes_g.flatten()
+    for i, sta in enumerate(page_stas):
+        img_path = os.path.join(DF_per_sta_imgs, f"{sta.replace('_05','')}.png")
+        if os.path.exists(img_path):
+            import matplotlib.image as mpimg
+            img = mpimg.imread(img_path)
+            axes_g[i].imshow(img)
+        axes_g[i].axis('off')
+    for i in range(n, 12):
+        axes_g[i].set_visible(False)
+    fig_g.tight_layout(pad=0.3)
+    out_g = os.path.join(OUT, f"datafit_grid_page{page+1}.png")
+    fig_g.savefig(out_g, dpi=200, bbox_inches='tight')
+    plt.close(fig_g)
+    print(f"Saved → {out_g}")
+
 print("\nDone.")

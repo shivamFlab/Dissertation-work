@@ -100,8 +100,8 @@ print("\n=== TOP 4 SELECTED STATIONS ===")
 print(top4[['station','mean_nrms','mean_like','mean_KLd','mean_uncert','n_eff']].to_string(index=False))
 
 # ---- Justification figure ---------------------------------------------------
-fig = plt.figure(figsize=(18, 14))
-gs  = gridspec.GridSpec(3, 2, hspace=0.30, wspace=0.22)
+fig = plt.figure(figsize=(20, 18))
+gs  = gridspec.GridSpec(3, 2, hspace=0.55, wspace=0.32)
 
 top4_names = SELECTED_STATIONS
 colors_all = ['#b0b0b0'] * len(df)
@@ -123,19 +123,19 @@ for metric, ylabel, ascending, gsloc in ax_meta:
             for s in df_sorted['station']]
     ax.bar(range(len(df_sorted)), df_sorted[metric], color=cols, edgecolor='white', linewidth=0.5)
     ax.set_xticks(range(len(df_sorted)))
-    ax.set_xticklabels(df_sorted['station'], rotation=90, fontsize=7)
-    ax.set_ylabel(ylabel, fontsize=9)
-    ax.set_title(ylabel.split('\n')[0], fontsize=10, fontweight='bold')
-    ax.tick_params(axis='y', labelsize=8)
+    ax.set_xticklabels(df_sorted['station'], rotation=90, fontsize=10)
+    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_title(ylabel.split('\n')[0], fontsize=13, fontweight='bold')
+    ax.tick_params(axis='y', labelsize=11)
     if metric == 'mean_nrms':
         ax.axhline(1.0, color='navy', linestyle='--', linewidth=1.2, label='nRMS = 1 (ideal)')
-        ax.legend(fontsize=8)
+        ax.legend(fontsize=11)
     # mark top5 explicitly
     for i, row in df_sorted.iterrows():
         if row['station'] in top4_names:
             ax.annotate('★', xy=(i, row[metric]),
                         xytext=(0, 4), textcoords='offset points',
-                        ha='center', va='bottom', fontsize=9, color='#E63946')
+                        ha='center', va='bottom', fontsize=11, color='#E63946')
 
 # Composite score panel
 ax_comp = fig.add_subplot(gs[2, 1])
@@ -143,22 +143,22 @@ df_comp = df.sort_values('composite').reset_index(drop=True)
 cols_comp = ['#E63946' if s in top4_names else '#b0b0b0' for s in df_comp['station']]
 ax_comp.bar(range(len(df_comp)), df_comp['composite'], color=cols_comp, edgecolor='white', linewidth=0.5)
 ax_comp.set_xticks(range(len(df_comp)))
-ax_comp.set_xticklabels(df_comp['station'], rotation=90, fontsize=7)
-ax_comp.set_ylabel('Composite Score (↓ better)', fontsize=9)
-ax_comp.set_title('Composite Quality Score\n(weighted rank across all metrics)', fontsize=10, fontweight='bold')
-ax_comp.tick_params(axis='y', labelsize=8)
+ax_comp.set_xticklabels(df_comp['station'], rotation=90, fontsize=10)
+ax_comp.set_ylabel('Composite Score (↓ better)', fontsize=12)
+ax_comp.set_title('Composite Quality Score\n(weighted rank across all metrics)', fontsize=13, fontweight='bold')
+ax_comp.tick_params(axis='y', labelsize=11)
 for i, row in df_comp.iterrows():
     if row['station'] in top4_names:
         ax_comp.annotate('★', xy=(i, row['composite']),
                          xytext=(0, 4), textcoords='offset points',
-                         ha='center', va='bottom', fontsize=9, color='#E63946')
+                         ha='center', va='bottom', fontsize=11, color='#E63946')
 
 fig.suptitle('Station Quality Assessment — Bayesian 1D MT Inversion\n'
-             'Red bars (★) = Selected Top-4 Stations', fontsize=13, fontweight='bold', y=0.99)
+             'Red bars (★) = Selected Top-4 Stations', fontsize=15, fontweight='bold', y=0.99)
 
 legend_elems = [plt.Rectangle((0,0),1,1, facecolor='#E63946', label='Top-4 selected'),
                 plt.Rectangle((0,0),1,1, facecolor='#b0b0b0', label='Other stations')]
-fig.legend(handles=legend_elems, loc='upper right', fontsize=9, framealpha=0.9)
+fig.legend(handles=legend_elems, loc='upper right', fontsize=12, framealpha=0.9)
 
 out_fig = os.path.join(OUTPUT_DIR, "station_quality_comparison.png")
 plt.savefig(out_fig, dpi=180, bbox_inches='tight')
