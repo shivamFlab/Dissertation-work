@@ -70,7 +70,7 @@ Z_{\det}(\omega) = \sqrt{Z_{xx}^*(\omega)Z_{yy}^*(\omega) - Z_{xy}^*(\omega)Z_{y
 \end{equation}
 where the asterisk denotes complex conjugation. The impedance is then converted from the native units of the EMTF archive ($[\mathrm{mV/km}]/[\mathrm{nT}]$) to SI units ($[\mathrm{V/m}]/[\mathrm{T}]$) by multiplying by $\mu_0/10^3$. A 5\% error floor on $|Z_{\det}|$ is applied to prevent any single period from dominating the misfit.
 
-The pre-processing is implemented in the MATLAB script \texttt{create\_dataset\_USA/A2\_extract\_data.m}. Periods at which either the apparent resistivity or phase were physically unreasonable (negative resistivity, phase outside $[0^\circ, 90^\circ]$) were discarded before writing the per-station data file.
+The pre-processing is implemented in the MATLAB script \texttt{create\_dataset\_USA/\allowbreak{}A2\_extract\_data.m}. Periods at which either the apparent resistivity or phase were physically unreasonable (negative resistivity, phase outside $[0^\circ, 90^\circ]$) were discarded before writing the per-station data file.
 
 \subsection{Quality Control}
 
@@ -86,7 +86,7 @@ Figure~\ref{fig:zdet_rho} shows the determinant apparent-resistivity curves for 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/MT_Selected_1D_Strong_Colorful.png}
-  \caption[Final selection of 23 MT stations for Bayesian inversion]{Geographic distribution of the final 23 MT stations selected for transdimensional Bayesian inversion, plotted over surface lithology. Stations (green circles, $n=23$) were chosen from the 1D-strong pool to maximise tectonic diversity, covering the Superior craton, Midcontinent Rift System, Illinois Basin, Appalachian fold belt, Coastal Plain, and Gulf Coast Basin. Station names indicate the host array (USArray or USMTArray) and deployment year.}
+  \caption[Final selection of 23 MT stations for Bayesian inversion]{Geographic distribution of the final 23 MT stations selected for transdimensional Bayesian inversion, plotted over surface lithology. Stations (green circles, $n=23$) were chosen from the 1D-strong pool to maximise tectonic diversity. The four stations selected for detailed analysis are highlighted: IAL37\_05 and IAJ39\_05 (Iowa, Midcontinent Craton), ILQ44\_05 (Illinois Basin/New Madrid Seismic Zone), and GAX54\_05 (Atlantic Coastal Plain, Georgia).}
   \label{fig:selected_stations_map}
 \end{figure}
 
@@ -121,6 +121,13 @@ initialised at the half-space with $Z_N=Z_N^{\text{int}}$. This recursion is imp
 
 \section{Bayesian Formulation}
 
+The Bayesian framework underlies all aspects of the inversion. Given observed data $\mathbf{d}$ and an earth model $\mathbf{m}$, Bayes' theorem states:
+\begin{equation}
+  p(\mathbf{m}\mid\mathbf{d}) = \frac{p(\mathbf{d}\mid\mathbf{m})\,p(\mathbf{m})}{p(\mathbf{d})},
+  \label{eq:bayes_method}
+\end{equation}
+where $p(\mathbf{m}\mid\mathbf{d})$ is the posterior probability of the model given the data, $p(\mathbf{d}\mid\mathbf{m})$ is the likelihood of the data given the model, $p(\mathbf{m})$ is the prior probability encoding knowledge before observing the data, and $p(\mathbf{d})$ is the evidence (a normalising constant). In the transdimensional setting adopted here, the model vector includes the number of layers $k$ as an unknown, so the posterior is defined over a union of spaces of different dimension. Sampling this posterior directly via RJMCMC yields a full probabilistic description of the subsurface resistivity structure.
+
 \subsection{Voronoi Model Parameterisation}
 
 The earth model is represented as a 1D Voronoi partition. A model with $k$ cells is defined by a set of $k-1$ internal node depths $\{z_1,\dots,z_{k-1}\}$ on a log-uniform depth axis spanning $[z_{\min},z_{\max}] = [1\,\mathrm{m},\,350\,\mathrm{km}]$, together with a set of $k$ resistivity values $\{\rho_1,\dots,\rho_k\}$. Each depth interval is assigned the resistivity of the nearest node, producing a piecewise-constant 1D profile. A noise hyperparameter $\sigma_d$ (multiplicative scaling of the reported impedance errors) is appended to the model vector.
@@ -129,9 +136,9 @@ The earth model is represented as a 1D Voronoi partition. A model with $k$ cells
 
 The following priors are assigned:
 \begin{itemize}
-  \item Model dimension: $p(k)$ uniform on $[k_{\min},k_{\max}]=[2,30]$.
+  \item Model dimension: $p(k)$ uniform on $[k_{\min},k_{\max}]$.
   \item Internal node depths: log-uniform on $[z_{\min},z_{\max}]$.
-  \item Layer resistivities: log-uniform on $[\rho_{\min},\rho_{\max}]=[0.1,10^5]\,\Omega$m.
+  \item Layer resistivities: log-uniform on $[\rho_{\min},\rho_{\max}]$.
   \item Noise hyperparameter: uniform on a wide interval.
 \end{itemize}
 The log-uniform prior on resistivity is the conventional non-informative choice for a positive scale parameter that spans orders of magnitude.
@@ -153,13 +160,13 @@ where $g_j$ is the forward-model prediction at datum $j$, $\hat{\sigma}_j$ is th
 
 At each iteration the chain proposes one of five moves chosen with fixed cumulative probabilities:
 
-\paragraph{Birth (prob.\ 0.05).} A new Voronoi node is inserted at a log-uniformly drawn depth. Its resistivity is drawn from a Gaussian in $\log_{10}\rho$ centred on the resistivity of the cell into which it falls. The acceptance ratio includes the RJMCMC Jacobian factor \citep{green1995,bodin2009}.
+\paragraph{Birth.} A new Voronoi node is inserted at a log-uniformly drawn depth. Its resistivity is drawn from a Gaussian in $\log_{10}\rho$ centred on the resistivity of the cell into which it falls. The acceptance ratio includes the RJMCMC Jacobian factor \citep{green1995,bodin2009}.
 
-\paragraph{Death (prob.\ 0.35).} A randomly selected internal node is removed; the cell resistivities of surviving nodes are unchanged.
+\paragraph{Death.} A randomly selected internal node is removed; the cell resistivities of surviving nodes are unchanged.
 
-\paragraph{Move (prob.\ 0.70).} A randomly selected node depth is perturbed by a Gaussian with standard deviation $\sigma_z$ in log-space. The proposal is rejected if the perturbed depth violates the prior support or a minimum-thickness constraint of 100\,m.
+\paragraph{Move.} A randomly selected node depth is perturbed by a Gaussian with standard deviation $\sigma_z$ in log-space. The proposal is rejected if the perturbed depth violates the prior support or a minimum-thickness constraint of 100\,m.
 
-\paragraph{Change-resistivity (prob.\ 1.00).} A randomly selected cell's resistivity is perturbed by a Gaussian in log-space with standard deviation $\sigma_\rho$.
+\paragraph{Change-resistivity.} A randomly selected cell's resistivity is perturbed by a Gaussian in log-space with standard deviation $\sigma_\rho$.
 
 \paragraph{Change-noise.} The noise hyperparameter $\sigma_d$ is perturbed by a fixed-width Gaussian.
 
@@ -209,42 +216,22 @@ Table~\ref{tab:settings} lists the default numerical settings used for all produ
 
 \section{Post-processing Pipeline}
 
-Once a chain has run to completion, the post-processing pipeline implemented in the \texttt{Process\_All\_Chains/} directory transforms the raw output into six diagnostic and result figures per station. The pipeline is automated via \texttt{run\_all\_processing.m}, which iterates over every station folder in the output tree.
+Once a chain has run to completion, the raw MCMC output is transformed into a set of diagnostic and result figures per station through an automated pipeline implemented in the \texttt{Process\_All\_Chains/} directory, driven by \texttt{run\_all\_processing.m}.
 
-\subsection{Burn-in Removal and Thinning}
+The first step is burn-in removal and thinning: the initial 50\,\% of each chain's samples are discarded to allow the sampler to reach stationarity, and the remaining samples are thinned by retaining every 25th sample to reduce autocorrelation. Samples with nRMS exceeding 5 are treated as outliers and excluded.
 
-The first 50\% of each chain's samples are discarded as burn-in. The remaining samples are thinned by retaining every 25th sample, reducing autocorrelation and storage requirements. Samples with nRMS exceeding 5 are flagged as outliers and excluded.
+The accepted ensemble is then binned onto a two-dimensional grid of depth and $\log_{10}\rho$ to form the posterior probability density of resistivity at each depth. The 5th and 95th percentile envelopes are extracted at each depth bin and overlain on the resulting heatmap as confidence bounds. A companion view on a logarithmic depth axis highlights shallow-crustal structure that the linear-depth axis compresses visually.
 
-\subsection{Posterior PDF on a Depth--Resistivity Grid}
+The depths of all internal Voronoi nodes across the retained ensemble are accumulated into a normalised per-depth histogram, producing the interface probability density. Peaks in this curve identify depths at which the data require a layer boundary with high confidence. The histogram of the number of layers $k$ across the ensemble provides a quantitative measure of the posterior-preferred model complexity.
 
-The retained ensemble is binned onto a 2D grid of (depth, $\log_{10}\rho$) with depth bin width $\Delta z = 2$\,km and resistivity bin width $\Delta\log_{10}\rho = 0.1$. The bin counts, normalised by the total number of retained samples, form the posterior probability density. The 5th and 95th percentile envelopes at each depth are extracted and overlain on the heatmap as confidence bounds.
-
-\subsection{Interface Probability Density}
-
-The depths of all internal Voronoi nodes across the retained ensemble are accumulated into a per-depth histogram normalised to unit area. This interface probability density identifies depths at which the data require layer boundaries with high confidence.
-
-\subsection{Number-of-Layers Histogram}
-
-The histogram of $k$ across the retained ensemble quantifies the posterior on model complexity. A sharply peaked distribution indicates that the data strongly prefer a particular level of complexity.
-
-\subsection{Log-depth Posterior View}
-
-A second posterior view is produced on a logarithmic depth axis spanning 1\,m to 350\,km, emphasising shallow-crustal structure that the linear-depth axis under-resolves visually.
-
-\subsection{Noise Hyperparameter Diagnostic}
-
-A trace plot and histogram of the inferred noise scaling $\sigma_d$ verify that the noise estimate has stabilised. Stable $\sigma_d$ traces confirm that the hierarchical noise estimation is operating correctly.
-
-\subsection{Depth-Band Resistivity Cross-plots}
-
-For three pre-defined depth bands (upper crust 5--15\,km; lithospheric mantle 80--150\,km; sub-lithospheric mantle 200--300\,km) the posterior ensemble is projected onto pairwise scatter plots, showing whether the resistivities in different depth zones are statistically independent or correlated. This figure is generated by \texttt{Process\_All\_Chains/AB\_01\_cross\_plots\_3\_layer.m}.
+A trace plot and histogram of the inferred noise-scaling hyperparameter $\sigma_d$ are produced to confirm that the hierarchical noise estimation has converged. Finally, the posterior ensemble is projected onto pairwise depth-band scatter plots for three pre-defined zones (upper crust 5--15\,km; lithospheric mantle 80--150\,km; sub-lithospheric mantle 200--300\,km), revealing whether resistivities in different depth ranges are statistically independent or correlated.
 
 \section{Reproducibility}
 
 The complete processing chain is controlled by three directories:
 \begin{itemize}
   \item \texttt{create\_dataset\_USA/}: extracts per-station determinant-impedance data files from the USArray mat archive.
-  \item \texttt{Bayesian\_1D\_MTDC\_J\_looped.m}: runs the RJMCMC inversion, writing chain files to \texttt{output/inversions/<station>/}.
-  \item \texttt{run\_all\_processing.m}: post-processes all chains and writes figures to \texttt{output/results/<station>/}.
+  \item \texttt{Bayesian\_1D\_MTDC\_J\_looped.m}: runs the RJMCMC inversion, writing chain files to \texttt{output/\allowbreak{}inversions/\allowbreak{}<station>/}.
+  \item \texttt{run\_all\_processing.m}: post-processes all chains and writes figures to \texttt{output/\allowbreak{}results/\allowbreak{}<station>/}.
 \end{itemize}
 The list of stations to process is stored in \texttt{sites\_required.dat}; a single configuration block at the top of the inversion driver controls all numerical settings. Re-running the full pipeline on any set of stations requires only populating this file and executing the two driver scripts.

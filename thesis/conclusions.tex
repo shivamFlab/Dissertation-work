@@ -13,26 +13,39 @@ A merged catalogue of USArray and USMTArray broadband MT stations across Eastern
 
 The inversion code, built on the MATLAB implementation of \citet{bodin2009} adapted from \citet{manassero2020}, was validated, ported to macOS, and extended with an automated post-processing driver. Key technical contributions include: (i) a bug fix to the Voronoi birth proposal that prevented unsorted depth arrays and associated forward-model overflows; (ii) a cross-platform path-separator fix to the chain-saving routine; (iii) replacement of toolbox-dependent \texttt{nansum} calls with standard MATLAB equivalents; and (iv) an automated driver (\texttt{run\_all\_processing.m}) that processes six post-processing scripts per station in sequence and emits station-prefixed figures to a unified output folder.
 
-\subsection{Results for CON27\_05 and GAX54\_05}
+\subsection{Station Selection}
 
-The full inversion and post-processing pipeline was demonstrated for two representative 1D-strong stations.
+From the full 23-station candidate set inverted in this study, four stations spanning three distinct tectonic provinces of Eastern North America were selected for detailed analysis. Station selection combined a data-quality gate (nRMS between 0.3 and 1.3, high log-likelihood, large KL divergence, and low posterior uncertainty) with a geological-diversity criterion, ensuring that the final set samples geologically distinct lithospheric domains rather than duplicating the same tectonic setting. The selected stations are:
 
-\textbf{CON27\_05} (central interior, likely atop or adjacent to Proterozoic basement) yields a posterior that cleanly resolves four principal features: a conductive near-surface layer, a resistive crystalline crust, a sharp transition into a mid-lithospheric conductive zone near 80--100\,km, and an unconstrained deep mantle below about 200\,km. The number-of-layers posterior peaks at $k=3$, indicating that the data require only three principal layers. The inferred mid-lithospheric conductor at 80--100\,km is interpreted as the lithosphere--asthenosphere boundary.
+\begin{itemize}
+  \item \textbf{IAL37\_05} and \textbf{IAJ39\_05} (Iowa, Midcontinent Craton / MCR corridor): the two highest-ranked stations in the dataset by composite quality score, sampling the cold, resistive cratonic interior.
+  \item \textbf{ILQ44\_05} (Illinois Basin / New Madrid Seismic Zone): selected for tectonic diversity despite a lower composite rank, providing coverage of the sedimentary basin and intraplate seismic zone.
+  \item \textbf{GAX54\_05} (Atlantic Coastal Plain / Appalachian margin): selected to represent the passive margin, where a thermally modified lithosphere is expected to produce a markedly different resistivity profile from the cratonic interior.
+\end{itemize}
 
-\textbf{GAX54\_05} yields a structurally more complex result, with a high-confidence interface near 40--50\,km depth (approximately Moho depth) and a persistently conductive mantle below. The thinner resistive lid and more conductive mantle at this station are consistent with a lithosphere that has experienced greater thermal or metasomatic modification than the cratonic interior sampled by CON27\_05.
+\subsection{Results for the Four Selected Stations}
 
-\subsection{Comparison with MECMUS}
+The full inversion and post-processing pipeline was demonstrated for all four selected stations.
 
-The MECMUS-2025 deterministic reference profiles at both stations fall within the 5--95\% posterior envelopes across most depth ranges, confirming broad consistency between the probabilistic and deterministic approaches. The Bayesian posterior adds explicit depth-dependent uncertainty quantification that is absent from the single-profile MECMUS output. The posterior width varies from narrow (well-constrained) at shallow depths with good period coverage to broad (poorly constrained) below about 200\,km, where the skin-depth limit of the available period range is approached.
+\textbf{IAL37\_05 and IAJ39\_05} (Iowa, Midcontinent Craton) yield resistive, tightly constrained posterior profiles consistent with cold, depleted Archean lithosphere. Both stations achieve high log-likelihoods and KL divergences, confirming that the MT data at these cratonic sites are maximally informative about subsurface structure. The modal layer count of $k=3$ indicates that the data support a simple three-layer structure at the available period range.
+
+\textbf{ILQ44\_05} (Illinois Basin) shows a prominent near-surface conductor ($\rho \sim 1$--$10\,\Omega$m, 0--5\,km) interpreted as the Paleozoic sedimentary fill of the Illinois Basin, overlying more resistive Precambrian basement. The modal layer count of $k=4$ reflects the additional stratigraphic complexity of this province.
+
+\textbf{GAX54\_05} (Atlantic Coastal Plain) yields a structurally distinct result with a high-confidence interface near 40--50\,km depth (approximately Moho depth) and a persistently conductive mantle below. The thinner resistive lid and more conductive mantle at this station are consistent with a lithosphere that has experienced greater thermal or metasomatic modification than the cratonic interior stations.
+
+\subsection{Comparison with the Niblett--Bostick Transform}
+
+As an independent, model-free validation, the Bostick-corrected Niblett--Bostick (NB) transform was computed for all 23 stations and overlaid on the Bayesian posteriors. At all four selected stations, the Bostick-corrected NB profile lies within or close to the Bayesian 90\,\% credible interval, confirming that the posterior results are data-consistent and free from inversion artefacts at depths where the NB transform is reliable. The Bayesian posterior adds explicit depth-resolved uncertainty quantification unavailable from the deterministic NB transform.
 
 \section{Key Conclusions}
 
 \begin{enumerate}
-  \item \textbf{Transdimensional Bayesian inversion is feasible at regional scale on USArray data.} The RJMCMC framework converges reliably for both test stations within a manageable computational budget, and the automated pipeline extends this to an arbitrary number of 1D-compatible stations without user intervention.
-  \item \textbf{The number of resolvable layers is data-driven.} The posterior on $k$ peaks at 3--4 layers for both stations, confirming that the data support a relatively simple 1D structure at the resolution provided by the period range available. The absence of any saturation against the $k_{\max}=30$ prior bound confirms that the prior is non-binding.
-  \item \textbf{The hierarchical noise estimation is essential.} The GAX54\_05 example demonstrates that the reported impedance errors underestimate the true scatter; without hierarchical noise treatment, the inversion would over-fit the data and produce a falsely narrow posterior. The automatic recalibration of $\sigma_d$ prevents this bias.
-  \item \textbf{CON27\_05 and GAX54\_05 sample lithospheres of distinct character.} The resistive, thick lid beneath CON27\_05 contrasts with the thinner and more conductive lithosphere beneath GAX54\_05, reflecting the geological transition from the more stable central interior to a tectonically modified province.
-  \item \textbf{MECMUS and the Bayesian posterior are broadly consistent.} The primary added value of the probabilistic approach is uncertainty quantification rather than a shift in the median resistivity estimate, confirming that MECMUS provides an accurate regional summary while lacking the per-station uncertainty characterisation that the Bayesian approach delivers.
+  \item \textbf{Transdimensional Bayesian inversion is feasible at regional scale on USArray data.} The RJMCMC framework converges reliably for all four stations within a manageable computational budget, and the automated pipeline extends this to an arbitrary number of 1D-compatible stations without user intervention.
+  \item \textbf{The number of resolvable layers is data-driven.} The posterior on $k$ peaks at 3--4 layers across the selected stations, confirming that the data support a relatively simple 1D structure at the resolution provided by the available period range. The absence of saturation against the $k_{\max}=30$ prior bound confirms that the prior is non-binding.
+  \item \textbf{The hierarchical noise estimation is essential.} The GAX54\_05 example demonstrates that reported impedance errors can underestimate the true scatter; without hierarchical noise treatment, the inversion would over-fit the data and produce a falsely narrow posterior. The automatic recalibration of $\sigma_d$ prevents this bias.
+  \item \textbf{The four selected stations sample lithospheres of distinct character.} The resistive, thick cratonic lid beneath IAL37\_05 and IAJ39\_05 contrasts sharply with the conductive near-surface basin fill at ILQ44\_05 and the thin, thermally modified lithosphere at GAX54\_05, demonstrating that the Bayesian inversion successfully discriminates between tectonic provinces.
+  \item \textbf{Geological diversity is as important as data quality in station selection.} A pure data-quality ranking would duplicate coverage of the same tectonic province; incorporating a diversity criterion is essential for producing a regionally representative set of posterior profiles.
+  \item \textbf{The Bostick-corrected NB transform provides an effective model-free consistency check.} Agreement between the NB profile and the Bayesian posterior at all four stations confirms data-consistent inversion results, while the posterior width reveals depth ranges where the data provide limited constraint, which is information entirely absent from the deterministic NB estimate.
 \end{enumerate}
 
 \section{Limitations}
@@ -40,10 +53,10 @@ The MECMUS-2025 deterministic reference profiles at both stations fall within th
 The present study has several limitations that should be borne in mind when interpreting the results.
 
 \begin{itemize}
-  \item \emph{1D approximation}: The inversion assumes lateral homogeneity beneath each station. Although the 209 working-set stations satisfy the dimensionality criterion, real media are never perfectly 1D, and the inverted profiles represent laterally averaged structure rather than the true local geology.
-  \item \emph{Period range}: The available period range limits the maximum depth of reliable resolution to approximately 150--200\,km for the resistivities typical of continental mantle. The deep-mantle posterior ($>200$\,km) is broad and controlled largely by the prior.
-  \item \emph{Determinant impedance}: Using the determinant impedance discards directional information (anisotropy, strike direction) that is preserved in the full impedance tensor. For stations in strongly anisotropic regions, this is a non-trivial loss.
-  \item \emph{Number of stations}: Only two stations have been inverted in this study. A meaningful regional synthesis requires processing the full 209-station working set and aggregating the per-station posteriors into maps of resistivity and its uncertainty.
+  \item \emph{1D approximation}: The inversion assumes lateral homogeneity beneath each station. Although the selected stations satisfy the dimensionality criterion, real media are never perfectly 1D, and the inverted profiles represent laterally averaged structure rather than the true local geology.
+  \item \emph{Period range}: The available period range limits the maximum depth of reliable resolution to approximately 150--200\,km for resistivities typical of continental mantle. The deep-mantle posterior ($>200$\,km) is broad and controlled largely by the prior.
+  \item \emph{Determinant impedance}: Using the determinant impedance discards directional information (anisotropy, strike direction) preserved in the full impedance tensor. For stations in strongly anisotropic regions, this is a non-trivial loss.
+  \item \emph{Spatial coverage}: Only four stations spanning three tectonic provinces have been analysed in depth. A meaningful regional synthesis requires processing the full 209-station working set and aggregating the per-station posteriors into lateral maps of resistivity and uncertainty.
 \end{itemize}
 
 \section{Future Work}
@@ -51,7 +64,7 @@ The present study has several limitations that should be borne in mind when inte
 Several extensions of the present work are planned or recommended.
 
 \paragraph{Extension to the full 209-station working set.}
-The automated pipeline developed in this study can be applied to all 209 1D-strong stations without modification. Producing posterior profiles for the full set would allow the construction of lateral maps of median lithospheric resistivity and its uncertainty at a selection of key depths (e.g., 50, 100, 150\,km), providing a regional probabilistic counterpart to MECMUS.
+The automated pipeline developed in this study can be applied to all 209 1D-strong stations without modification. Producing posterior profiles for the full set would allow the construction of lateral maps of median lithospheric resistivity and its uncertainty at key depths (e.g., 50, 100, 150\,km), providing the first comprehensive, uncertainty-quantified, probabilistic electrical resistivity model of the Eastern North American lithosphere.
 
 \paragraph{Two-dimensional inversion.}
 The 1D results provide a natural starting point for joint 2D inversions along profiles of stations. A transdimensional 2D MT inversion following \citet{manassero2020} would allow lateral structure to be recovered while retaining the uncertainty-quantification benefits of the Bayesian framework.
@@ -63,7 +76,7 @@ Combining the MT posteriors with receiver-function or surface-wave dispersion da
 Grouping the 209 working-set stations by tectonic province (craton, orogenic belt, passive margin) and comparing their posterior distributions would quantify the electrical differences between provinces at lithospheric depths, providing a statistical complement to the station-by-station posteriors.
 
 \paragraph{Extension of the period range.}
-Incorporating longer-period data ($>10^4$\,s) from global observatory networks at co-located sites would extend the depth of resolution into the asthenosphere and allow the LAB to be characterised more precisely at stations where it lies below the current skin-depth limit.
+Incorporating longer-period data ($>10^4$\,s) from global observatory networks at co-located sites would extend the depth of resolution into the asthenosphere and allow the lithosphere--asthenosphere boundary to be characterised more precisely at stations where it lies below the current skin-depth limit.
 
 \vspace{0.5cm}
-\noindent In summary, this dissertation has established a complete, reproducible, and extensible pipeline for transdimensional Bayesian MT inversion in Eastern North America and demonstrated its application to two representative stations. The framework is ready to be scaled to the full regional dataset, providing the first comprehensive, uncertainty-quantified, probabilistic electrical resistivity model of the Eastern North American lithosphere.
+\noindent In summary, this dissertation has established a complete, reproducible, and extensible pipeline for transdimensional Bayesian MT inversion in Eastern North America and demonstrated its application to four stations spanning three distinct tectonic provinces. The framework is ready to be scaled to the full regional dataset, and the station-selection methodology provides a reusable template for future multi-province MT studies.

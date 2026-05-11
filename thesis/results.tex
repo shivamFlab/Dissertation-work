@@ -27,25 +27,21 @@ Figure~\ref{fig:syn_conv} shows the chain convergence diagnostics for the synthe
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_convergence.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/SYN_3L_05_convergence.jpg}}
   \caption[Chain convergence diagnostics for the synthetic station SYN\_3L\_05]{Chain convergence diagnostics for the synthetic station SYN\_3L\_05. Upper panel: nRMS per sample across all ten chains. Lower panel: log-likelihood traces. All chains stabilise before the burn-in cutoff, confirming convergence to a stationary posterior distribution.}
   \label{fig:syn_conv}
 \end{figure}
 
-Figure~\ref{fig:syn_post} shows the posterior resistivity--depth PDF on a linear depth axis. The three-layer structure of the true model is clearly recovered: the posterior identifies a resistive upper layer, a highly resistive lithospheric layer, and a conductive deep zone. The interface probability density (centre panel) shows clear peaks near 50\,km and 150\,km, in excellent agreement with the true layer boundaries at those depths.
-
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_posterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/SYN_3L_05_posterior.jpg}}
   \caption[Posterior resistivity profile for the synthetic station (linear depth axis)]{Posterior result for the synthetic station SYN\_3L\_05 on a linear depth axis. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; red lines are the 5th and 95th posterior percentiles. \textit{Centre}: interface probability density, with peaks near the true layer boundaries at 50\,km and 150\,km. \textit{Right}: histogram of the number of subsurface layers $k$. The posterior correctly recovers all three layers of the known true model.}
   \label{fig:syn_post}
 \end{figure}
 
-Figure~\ref{fig:syn_logpost} shows the same posterior on a logarithmic depth axis, emphasising the near-surface structure. The sharp transition between the upper crust and the highly resistive lithospheric mantle is well resolved at shallow depths.
-
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/SYN_3L_05_logposterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/SYN_3L_05_logposterior.jpg}}
   \caption[Posterior resistivity profile for the synthetic station (log depth axis)]{Log-depth view of the SYN\_3L\_05 posterior, highlighting the near-surface resistivity structure. The resistive upper-crustal layer and the abrupt increase in resistivity at 50\,km are clearly resolved.}
   \label{fig:syn_logpost}
 \end{figure}
@@ -60,7 +56,7 @@ The synthetic test confirms that the transdimensional Bayesian inversion correct
 After all 23 stations were inverted, the following four objective quality metrics were extracted from the post-processed chains:
 
 \begin{enumerate}
-  \item \textbf{nRMS closeness to unity}: $|1 - \overline{\text{nRMS}}|$. An nRMS of 1.0 indicates that the noise hyperparameter has correctly calibrated the data errors and the chains have converged to a statistically consistent fit.
+  \item \textbf{nRMS closeness to unity}. An nRMS of 1.0 indicates that the noise hyperparameter has correctly calibrated the data errors and the chains have converged to a statistically consistent fit.
   \item \textbf{Mean log-likelihood}: Higher values indicate that the ensemble collectively achieves a better absolute fit to the data.
   \item \textbf{Mean KL divergence}: The Kullback--Leibler divergence of the posterior from the prior, averaged over all depth bins, quantifies how much information the data contribute beyond the prior. Larger values indicate a more informative dataset.
   \item \textbf{Mean posterior uncertainty}: The average of $p_{95} - p_{5}$ in $\log_{10}(\rho)$ over all depth bins. Smaller values correspond to a more tightly constrained posterior.
@@ -70,9 +66,28 @@ A composite weighted rank was computed with weights 0.30, 0.25, 0.20, and 0.15 f
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/station_quality_comparison.png}
+  \makebox[\textwidth][l]{\includegraphics[width=1.15\textwidth]{figures/station_quality_comparison.png}}
   \caption[Station quality assessment across all 23 inverted stations]{Quality assessment for all 23 inverted stations across six metrics. Red bars (marked $\bigstar$) indicate the four selected stations. Top-left: mean nRMS deviation from unity (lower = better; dashed line at nRMS\,=\,1). Top-right: mean log-likelihood (higher = better). Middle-left: mean KL divergence from the prior (higher = more informative data). Middle-right: posterior uncertainty $p_{95}-p_{5}$ in $\log_{10}(\rho)$ (lower = better resolved). Bottom: effective sample count and composite weighted rank score.}
   \label{fig:station_quality}
+\end{figure}
+
+As a complementary model-free check, the Niblett--Bostick (NB) Bostick-corrected transform \citep{bostick1977} was computed for all 23 stations and overlaid on their Bayesian posteriors. The NB transform converts the observed apparent resistivity $\rho_a(T)$ directly into a depth-resistivity estimate without any regularisation or parameterisation:
+\begin{equation}
+  d_\mathrm{NB}(T) = \sqrt{\frac{\rho_a(T)\,T}{\pi\,\mu_0}},
+  \label{eq:nb_depth}
+\end{equation}
+with the Bostick (1977) phase-correction applied to account for the local log--log slope $n = \mathrm{d}(\log_{10}\rho_a)/\mathrm{d}(\log_{10}T)$:
+\begin{equation}
+  \rho_B(d) = \rho_a(T)\,\frac{1+n}{1-n}.
+  \label{eq:bostick}
+\end{equation}
+When the phase exceeds $45^\circ$ (i.e.\ $n>0$, a more resistive layer below), the correction raises $\rho_B$ above $\rho_a$; when the phase is below $45^\circ$ (i.e.\ $n<0$, a conductor below), it lowers $\rho_B$. This makes the Bostick-corrected curve more sensitive to resistivity contrasts than the basic NB profile and a more faithful qualitative guide to sub-surface structure. Figure~\ref{fig:nb_all} shows the Bostick-corrected NB curve (pink dashed) overlaid on the Bayesian 90\,\% credible interval and posterior mean for all 23 stations; the four selected stations are highlighted with red borders.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/nb_comparison_all_stations.png}
+  \caption[Bayesian posterior vs Bostick-corrected Niblett--Bostick transform for all 23 stations]{Comparison of the Bostick-corrected Niblett--Bostick transform (pink dashed curve) with the Bayesian 1D posterior (blue shaded = 90\,\% credible interval; blue line = posterior mean) for all 23 inverted stations. Stations with red borders are the four selected for detailed analysis. Where the NB curve falls within the Bayesian CI the two approaches agree; systematic divergence at depth reflects the additional resolution provided by the Bayesian framework. The NB transform provides no uncertainty estimate and cannot resolve sharp layer boundaries, but serves as a model-free cross-check of the overall resistivity structure.}
+  \label{fig:nb_all}
 \end{figure}
 
 \begin{figure}[H]
@@ -130,7 +145,7 @@ Figure~\ref{fig:station_map} shows the geographic distribution of all 23 inverte
 
 The four stations were deliberately chosen to sample three tectonically distinct provinces of Eastern North America. A brief geological background for each province is given below, providing the interpretive framework for the resistivity models presented in subsequent sections.
 
-\subsubsection{Iowa/Illinois Interior --- Midcontinent Craton (IAL37\_05 and IAJ39\_05)}
+\subsubsection{Iowa/Illinois Interior: Midcontinent Craton (IAL37\_05 and IAJ39\_05)}
 The Iowa and Illinois Interior belongs to the stable core of the North American (Laurentian) craton. Precambrian crystalline basement of Archean to Early Proterozoic age (1.6--3.5\,Ga) underlies the region at relatively shallow depths beneath a thin cover of Paleozoic (mainly Cambrian to Devonian) carbonates and shales. The most significant tectonic feature of the subsurface is the Midcontinent Rift System (MRS), a $\sim$1.1\,Ga failed continental rift that extends from Lake Superior through Iowa into Kansas. The MRS filled with thick sequences of flood basalts and syn-rift sedimentary rocks before rifting ceased, leaving a buried, mafic-rich corridor within the otherwise resistive cratonic basement. The region is characterised by low heat flow ($\sim$40--50\,mW\,m$^{-2}$), a cold and thick lithosphere, and essentially no Mesozoic or Cenozoic tectonic overprinting. This setting predicts a resistive upper crust, a resistive lithospheric mantle ($\rho > 10^3\,\Omega$m), and a laterally consistent lithosphere--asthenosphere boundary at depths of $\sim$150--200\,km.
 
 \subsubsection{Illinois Basin and New Madrid Seismic Zone (ILQ44\_05)}
@@ -147,7 +162,7 @@ Figure~\ref{fig:ial37_conv} shows the convergence diagnostics for station IAL37\
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_convergence.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAL37_05_convergence.jpg}}
   \caption[Chain convergence diagnostics for IAL37\_05]{Chain convergence for station IAL37\_05. Upper panel: nRMS per sample; lower panel: log-likelihood. All ten chains stabilise well within the burn-in window.}
   \label{fig:ial37_conv}
 \end{figure}
@@ -158,7 +173,7 @@ Figure~\ref{fig:iaj39_conv} shows the convergence diagnostics for IAJ39\_05. The
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_convergence.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAJ39_05_convergence.jpg}}
   \caption[Chain convergence diagnostics for IAJ39\_05]{Chain convergence for station IAJ39\_05. The chains reach stable nRMS and log-likelihood values, consistent with a well-converged posterior.}
   \label{fig:iaj39_conv}
 \end{figure}
@@ -169,7 +184,7 @@ Figure~\ref{fig:ilq44_conv} shows the convergence diagnostics for station ILQ44\
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_convergence.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/ILQ44_05_convergence.jpg}}
   \caption[Chain convergence diagnostics for ILQ44\_05]{Chain convergence for station ILQ44\_05. The nRMS and log-likelihood traces stabilise before the burn-in cutoff, confirming a well-converged posterior over the Illinois Basin province.}
   \label{fig:ilq44_conv}
 \end{figure}
@@ -180,20 +195,20 @@ Figure~\ref{fig:gax54_conv} shows the convergence diagnostics for GAX54\_05. All
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_convergence.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/GAX54_05_convergence.jpg}}
   \caption[Chain convergence diagnostics for GAX54\_05]{Chain convergence for station GAX54\_05. The slightly elevated effective noise level is accommodated automatically by the hierarchical framework.}
   \label{fig:gax54_conv}
 \end{figure}
 
 \section{Posterior Resistivity Profiles}
 
-\subsection{Station IAL37\_05 --- Linear Depth View}
+\subsection{Station IAL37\_05: Linear Depth View}
 
 Figure~\ref{fig:ial37_post} presents the three-panel posterior summary for IAL37\_05 on a linear depth axis spanning 0--350\,km.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_posterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAL37_05_posterior.jpg}}
   \caption[Posterior resistivity profile for IAL37\_05 (linear depth axis)]{Posterior result for station IAL37\_05. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; dashed lines are the 5th and 95th posterior percentiles, and the black stepped line is the MECMUS-2025 reference. \textit{Centre}: interface probability density. \textit{Right}: histogram of the number of subsurface layers $k$.}
   \label{fig:ial37_post}
 \end{figure}
@@ -208,24 +223,24 @@ The IAL37\_05 posterior, supported by the highest log-likelihood in the dataset,
 
 The number-of-layers histogram peaks at $k=3$, indicating that the data require only a small number of distinct resistivity layers.
 
-\subsection{Station IAL37\_05 --- Log Depth View}
+\subsection{Station IAL37\_05: Log Depth View}
 
 Figure~\ref{fig:ial37_logpost} shows the IAL37\_05 posterior on a logarithmic depth axis, highlighting the shallow near-surface structure.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAL37_05_logposterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAL37_05_logposterior.jpg}}
   \caption[Posterior resistivity profile for IAL37\_05 (log depth axis)]{Log-depth view of the IAL37\_05 posterior, emphasising the near-surface and crustal structure. The resistive upper crust and the transition into the lithospheric mantle are clearly resolved.}
   \label{fig:ial37_logpost}
 \end{figure}
 
-\subsection{Station IAJ39\_05 --- Linear Depth View}
+\subsection{Station IAJ39\_05: Linear Depth View}
 
 Figure~\ref{fig:iaj39_post} presents the three-panel posterior summary for IAJ39\_05.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_posterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAJ39_05_posterior.jpg}}
   \caption[Posterior resistivity profile for IAJ39\_05 (linear depth axis)]{Posterior result for station IAJ39\_05. \textit{Left}: $\log_{10}\rho$ heatmap with MECMUS reference and percentile envelopes. \textit{Centre}: interface probability density. \textit{Right}: number-of-layers histogram.}
   \label{fig:iaj39_post}
 \end{figure}
@@ -238,24 +253,24 @@ IAJ39\_05, which has the highest KL divergence (73.26) and one of the lowest pos
   \item \emph{Model complexity}: The number-of-layers histogram peaks at $k=3$, consistent with IAL37\_05 and indicating that both Iowa stations require the same minimum model complexity.
 \end{itemize}
 
-\subsection{Station IAJ39\_05 --- Log Depth View}
+\subsection{Station IAJ39\_05: Log Depth View}
 
 Figure~\ref{fig:iaj39_logpost} shows the log-depth view for IAJ39\_05, emphasising the shallow structure and the tightness of the posterior at crustal depths.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/IAJ39_05_logposterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/IAJ39_05_logposterior.jpg}}
   \caption[Posterior resistivity profile for IAJ39\_05 (log depth axis)]{Log-depth view of the IAJ39\_05 posterior, showing the well-constrained near-surface and crustal resistivity structure.}
   \label{fig:iaj39_logpost}
 \end{figure}
 
-\subsection{Station ILQ44\_05 --- Linear Depth View}
+\subsection{Station ILQ44\_05: Linear Depth View}
 
 Figure~\ref{fig:ilq44_post} presents the three-panel posterior summary for station ILQ44\_05 on a linear depth axis spanning 0--350\,km. The left panel shows the posterior PDF of $\log_{10}\rho$ as a function of depth; the dashed black lines are the 5th and 95th percentile envelopes, and the MECMUS-2025 profile is overlaid as a stepped line. The centre panel shows the interface probability density (IPD). The right panel shows the histogram of the number of subsurface layers $k$.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_posterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/ILQ44_05_posterior.jpg}}
   \caption[Posterior resistivity profile for ILQ44\_05 (linear depth axis)]{Posterior result for station ILQ44\_05. \textit{Left}: heatmap of $\log_{10}\rho$ versus depth; the stepped line is the MECMUS-2025 reference, and the dashed lines are the 5th and 95th posterior percentiles. \textit{Centre}: interface probability density. \textit{Right}: histogram of the number of subsurface layers $k$. The conductive near-surface reflects the Paleozoic sedimentary fill of the Illinois Basin.}
   \label{fig:ilq44_post}
 \end{figure}
@@ -271,24 +286,24 @@ The ILQ44\_05 posterior reflects the layered architecture of the Illinois Basin 
 
 The number-of-layers histogram peaks at $k=4$, slightly higher than the Iowa stations, indicating that the Illinois Basin stratigraphy requires an additional resistivity layer to explain the data.
 
-\subsection{Station ILQ44\_05 --- Log Depth View}
+\subsection{Station ILQ44\_05: Log Depth View}
 
 Figure~\ref{fig:ilq44_logpost} shows the ILQ44\_05 posterior on a logarithmic depth axis, highlighting the shallow near-surface structure associated with the Illinois Basin sedimentary column.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/ILQ44_05_logposterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/ILQ44_05_logposterior.jpg}}
   \caption[Posterior resistivity profile for ILQ44\_05 (log depth axis)]{Log-depth view of the ILQ44\_05 posterior, emphasising the conductive Illinois Basin sedimentary sequence and the transition into the Precambrian basement. The sediment--basement interface near 5\,km and the crustal structure below are clearly resolved.}
   \label{fig:ilq44_logpost}
 \end{figure}
 
-\subsection{Station GAX54\_05 --- Linear Depth View}
+\subsection{Station GAX54\_05: Linear Depth View}
 
 Figure~\ref{fig:gax54_post} shows the three-panel posterior summary for station GAX54\_05.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_posterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/GAX54_05_posterior.jpg}}
   \caption[Posterior resistivity profile for GAX54\_05 (linear depth axis)]{Posterior result for station GAX54\_05. \textit{Left}: $\log_{10}\rho$ heatmap with MECMUS reference (stepped line) and percentile envelopes (dashed). \textit{Centre}: interface probability density. \textit{Right}: number-of-layers histogram. This station exhibits a more conductive lithospheric mantle than the Interior stations and a prominent IPD peak near 40--50\,km.}
   \label{fig:gax54_post}
 \end{figure}
@@ -302,13 +317,13 @@ The GAX54\_05 posterior differs from the interior stations in several notable re
   \item \emph{Model complexity}: The number-of-layers histogram peaks at $k=4$, slightly higher than the Iowa stations, reflecting the more complex internal structure resolved by the data.
 \end{itemize}
 
-\subsection{Station GAX54\_05 --- Log Depth View}
+\subsection{Station GAX54\_05: Log Depth View}
 
 Figure~\ref{fig:gax54_logpost} shows the GAX54\_05 posterior on a logarithmic depth axis.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/GAX54_05_logposterior.jpg}
+  \fbox{\includegraphics[width=0.93\textwidth]{figures/GAX54_05_logposterior.jpg}}
   \caption[Posterior resistivity profile for GAX54\_05 (log depth axis)]{Log-depth view of the GAX54\_05 posterior. The interface at 40--50\,km is clearly resolved, and the conductive mantle below is confirmed as a robust feature across the ensemble.}
   \label{fig:gax54_logpost}
 \end{figure}
@@ -321,7 +336,7 @@ Figure~\ref{fig:ial37_cross} shows the depth-band cross-plots for IAL37\_05. The
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/IAL37_05_crossplot.jpg}
+  \fbox{\includegraphics[width=0.86\textwidth]{figures/IAL37_05_crossplot.jpg}}
   \caption[Depth-band resistivity cross-plots for IAL37\_05]{Cross-plots of ensemble resistivity in three depth bands for station IAL37\_05. The well-separated marginal distributions confirm statistically distinct resistivities in each depth zone.}
   \label{fig:ial37_cross}
 \end{figure}
@@ -332,7 +347,7 @@ Figure~\ref{fig:iaj39_cross} shows the depth-band cross-plots for IAJ39\_05. The
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/IAJ39_05_crossplot.jpg}
+  \fbox{\includegraphics[width=0.86\textwidth]{figures/IAJ39_05_crossplot.jpg}}
   \caption[Depth-band resistivity cross-plots for IAJ39\_05]{Cross-plots for station IAJ39\_05. The tight marginal distributions are consistent with this station having the lowest posterior uncertainty of the four selected stations.}
   \label{fig:iaj39_cross}
 \end{figure}
@@ -343,7 +358,7 @@ Figure~\ref{fig:ilq44_cross} shows the depth-band cross-plots for ILQ44\_05. The
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/ILQ44_05_crossplot.jpg}
+  \fbox{\includegraphics[width=0.86\textwidth]{figures/ILQ44_05_crossplot.jpg}}
   \caption[Depth-band resistivity cross-plots for ILQ44\_05]{Cross-plots for station ILQ44\_05. The shallow-crust distribution is displaced towards lower resistivities relative to the Iowa stations, consistent with the Paleozoic sedimentary column of the Illinois Basin. The moderate spread in the lithospheric-mantle band reflects the accessible but not maximally constrained posterior at these depths.}
   \label{fig:ilq44_cross}
 \end{figure}
@@ -354,7 +369,7 @@ Figure~\ref{fig:gax54_cross} shows the depth-band cross-plots for GAX54\_05. The
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/GAX54_05_crossplot.jpg}
+  \fbox{\includegraphics[width=0.86\textwidth]{figures/GAX54_05_crossplot.jpg}}
   \caption[Depth-band resistivity cross-plots for GAX54\_05]{Cross-plots for station GAX54\_05. The partial overlap between the upper-crust and lithospheric-mantle distributions reflects a smaller resistivity contrast at this station compared with the cratonic interior stations.}
   \label{fig:gax54_cross}
 \end{figure}
@@ -366,10 +381,10 @@ To confirm that the posterior resistivity models correctly reproduce the observe
 
 Figure~\ref{fig:datafit} shows the four-station verification. The left column of each row repeats the posterior PDF; the centre column compares predicted apparent resistivity (blue line and shaded band) against observations (black dots with error bars); the right column shows the same comparison for phase.
 
-\begin{figure}[H]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/datafit_verification_top5.png}
-  \caption[Data-fit verification for the four selected stations]{Data-fit verification for all four selected stations. Each row corresponds to one station (top to bottom: IAL37\_05, IAJ39\_05, ILQ44\_05, GAX54\_05). \textit{Left}: posterior PDF (model space). \textit{Centre}: apparent resistivity --- observed data (black circles) vs predicted response from the posterior mean (blue line) with $p_5$--$p_{95}$ forward band (shaded). \textit{Right}: phase --- same layout as centre. All stations show satisfactory agreement between the predicted and observed responses, confirming the validity of the posterior results.}
+  \rotatebox{90}{\includegraphics[width=0.82\textheight, height=\textwidth, keepaspectratio]{figures/datafit_verification_top5.png}}
+  \caption[Data-fit verification for the four selected stations]{Data-fit verification for all four selected stations. Each row corresponds to one station (top to bottom: IAL37\_05, IAJ39\_05, ILQ44\_05, GAX54\_05). \textit{Left}: posterior PDF (model space). \textit{Centre}: apparent resistivity, showing observed data (black circles) alongside the predicted response from the posterior mean (blue line) with $p_5$--$p_{95}$ forward band (shaded). \textit{Right}: phase, same layout as centre. All stations show satisfactory agreement between the predicted and observed responses, confirming the validity of the posterior results.}
   \label{fig:datafit}
 \end{figure}
 
@@ -383,25 +398,35 @@ The predicted responses match the observed apparent resistivity and phase curves
 \section{Comparison with Niblett--Bostick Transform}
 \label{sec:nb_comparison}
 
-The Niblett--Bostick (NB) transform provides an independent, data-driven deterministic estimate of the 1D resistivity profile using only the observed apparent resistivity at each period, without requiring a formal inversion. For each station the NB penetration depth is $d_\mathrm{NB} = 503.3\sqrt{\rho_a T}$\,m and the NB resistivity estimate at that depth is $\rho_\mathrm{NB}(d) = \rho_a(T)$. Because the NB transform requires no regularisation or parameterisation, it serves as a model-free reference that is entirely controlled by the data. Figure~\ref{fig:nb_top5} shows the NB curve overlaid on the Bayesian posterior PDF for each of the four selected stations.
+The Niblett--Bostick (NB) transform provides an independent, data-driven deterministic estimate of the 1D resistivity profile using only the observed apparent resistivity at each period, without requiring a formal inversion. The basic NB penetration depth is
+\begin{equation}
+  d_\mathrm{NB}(T) = 503.3\,\sqrt{\rho_a(T)\,T}\;\text{m},
+  \label{eq:nb_depth_sec6}
+\end{equation}
+and the Bostick correction improves the resistivity estimate by accounting for the local gradient of the apparent resistivity curve:
+\begin{equation}
+  \rho_B(d) = \rho_a(T)\,\frac{1 + n(T)}{1 - n(T)}, \quad n(T) = \frac{\mathrm{d}\log\rho_a}{\mathrm{d}\log T}.
+  \label{eq:bostick_sec6}
+\end{equation}
+Because the NB transform requires no regularisation or parameterisation, it serves as a model-free reference that is entirely controlled by the data. Figure~\ref{fig:nb_top5} shows the Bostick-corrected NB profile overlaid on the Bayesian posterior PDF for each of the four selected stations.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/nb_comparison_top5_detail.png}
-  \caption[Niblett--Bostick vs Bayesian posterior for the four selected stations]{Comparison of the Niblett--Bostick deterministic profile (gold stepped line) with the Bayesian posterior (inferno colourmap; white dashed lines are the 5th and 95th percentiles; cyan line is the posterior mean) for the four selected stations. The NB transform provides a smooth, period-by-period resistivity estimate that can be compared directly with the more constrained Bayesian posterior.}
+  \fbox{\includegraphics[width=0.95\textwidth]{figures/nb_comparison_top5_detail.png}}
+  \caption[Niblett--Bostick vs Bayesian posterior for the four selected stations]{Comparison of the Bostick-corrected NB profile (green dashed line) with the Bayesian 1D posterior (plasma colourmap; white dashed lines are the $p_5$ and $p_{95}$ percentile bounds; cyan line is the posterior mean) for the four selected stations (left to right: IAL37\_05, IAJ39\_05, ILQ44\_05, GAX54\_05). The Bostick-corrected NB transform accounts for the local slope of the apparent resistivity curve and provides a sharper, more accurate period-by-period resistivity estimate than the basic NB; it can therefore be compared directly with the well-constrained Bayesian posterior.}
   \label{fig:nb_top5}
 \end{figure}
 
 The following observations summarise the NB comparison at each station:
 
 \begin{itemize}
-  \item \emph{Iowa stations (IAL37\_05, IAJ39\_05)}: The NB curve lies within the Bayesian posterior envelope throughout the crustal and lithospheric depth range. The Bayesian posterior resolves sharper resistivity contrasts than the NB transform, which smears the layering due to its period-by-period, non-iterative nature. The resistive craton keel recovered by the Bayesian inversion is reflected in the NB curve as a broad resistive zone, but without the well-defined upper and lower boundaries that the posterior identifies.
-  \item \emph{Illinois Basin station (ILQ44\_05)}: The NB curve falls within the Bayesian uncertainty band at most depths, confirming broad consistency between the two approaches. The conductive near-surface zone associated with the Paleozoic sedimentary fill is captured by both methods, though the Bayesian posterior provides tighter depth constraints on the sediment--basement interface.
-  \item \emph{Atlantic Passive Margin (GAX54\_05)}: The NB curve broadly tracks the Bayesian posterior mean through the crustal and upper-mantle depth range. The more conductive lithospheric mantle at this station, relative to the Iowa stations, is reflected in both the NB estimate and the Bayesian posterior.
-  \item \emph{Deep mantle ($>200$\,km)}: At all stations the posterior is broad at asthenospheric depths, and the NB profile is enclosed by the 5--95\% envelope. The width of the posterior at these depths indicates that the available period range does not provide strong constraint below $\sim$200\,km.
+  \item \emph{Iowa stations (IAL37\_05, IAJ39\_05)}: The Bostick-corrected NB profile lies within the Bayesian posterior envelope throughout the crustal and lithospheric depth range. The Bayesian posterior resolves sharper resistivity contrasts than the NB transform, which smears the layering due to its period-by-period, non-iterative nature. The resistive craton keel recovered by the Bayesian inversion is reflected in the NB profile as a broad resistive zone, but without the well-defined upper and lower boundaries that the posterior identifies.
+  \item \emph{Illinois Basin station (ILQ44\_05)}: The Bostick-corrected NB profile falls within the Bayesian uncertainty band at most depths, confirming broad consistency between the two approaches. The conductive near-surface zone associated with the Paleozoic sedimentary fill is captured by both methods, though the Bayesian posterior provides tighter depth constraints on the sediment--basement interface.
+  \item \emph{Atlantic Passive Margin (GAX54\_05)}: The Bostick-corrected NB profile broadly tracks the Bayesian posterior mean through the crustal and upper-mantle depth range. The more conductive lithospheric mantle at this station, relative to the Iowa stations, is reflected in both the NB estimate and the Bayesian posterior.
+  \item \emph{Deep mantle ($>200$\,km)}: At all stations the posterior is broad at asthenospheric depths, and the NB profile is enclosed by the $p_5$--$p_{95}$ envelope. The width of the posterior at these depths indicates that the available period range does not provide strong constraint below $\sim$200\,km.
 \end{itemize}
 
-The key added value of the Bayesian approach relative to the NB transform is the explicit quantification of uncertainty: the posterior provides a full probability distribution over $\log_{10}\rho$ at every depth, rather than a single-valued profile. This allows identification of depth ranges that are genuinely well resolved (narrow posterior, high KL divergence) versus those where the data provide limited constraint (broad posterior). The NB comparison confirms that the Bayesian results are data-consistent and free from inversion artefacts at depths where the NB transform is reliable.
+The key added value of the Bayesian approach relative to the NB transform is the explicit quantification of uncertainty: the posterior provides a full probability distribution over $\log_{10}\rho$ at every depth, rather than a single-valued profile. This allows identification of depth ranges that are genuinely well resolved (narrow posterior, high KL divergence) versus those where the data provide limited constraint (broad posterior). The Bostick-corrected NB comparison confirms that the Bayesian results are data-consistent and free from inversion artefacts at depths where the NB transform is reliable.
 
 \section{Summary of Results}
 \label{sec:results_summary}

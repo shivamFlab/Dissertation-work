@@ -101,7 +101,7 @@ print(top4[['station','mean_nrms','mean_like','mean_KLd','mean_uncert','n_eff']]
 
 # ---- Justification figure ---------------------------------------------------
 fig = plt.figure(figsize=(18, 14))
-gs  = gridspec.GridSpec(3, 2, hspace=0.50, wspace=0.35)
+gs  = gridspec.GridSpec(3, 2, hspace=0.30, wspace=0.22)
 
 top4_names = SELECTED_STATIONS
 colors_all = ['#b0b0b0'] * len(df)
